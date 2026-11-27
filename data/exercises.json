@@ -1,0 +1,50 @@
+[
+  {
+    "id": "chest-push-up",
+    "name": "Pompki klasyczne",
+    "muscleGroup": "Klatka piersiowa",
+    "secondaryMuscles": ["Triceps", "Barki"],
+    "equipment": "Masa ciała",
+    "difficulty": "Początkujący",
+    "type": "Siłowe",
+    "description": "Podstawowe ćwiczenie rozwijające klatkę piersiową, triceps i przednie części barków.",
+    "instructions": [
+      "Ustań dłonie nieco szerzej niż barki.",
+      "Utrzymuj ciało w jednej linii.",
+      "Zginaj łokcie i opuszczaj klatkę piersiową.",
+      "Wypchnij ciało do pozycji wyjściowej."
+    ]
+  },
+  {
+    "id": "legs-squat",
+    "name": "Przysiad klasyczny",
+    "muscleGroup": "Nogi",
+    "secondaryMuscles": ["Pośladki", "Brzuch"],
+    "equipment": "Masa ciała",
+    "difficulty": "Początkujący",
+    "type": "Siłowe",
+    "description": "Podstawowy ruch rozwijający siłę nóg i pośladków.",
+    "instructions": [
+      "Ustaw stopy mniej więcej na szerokość barków.",
+      "Utrzymuj stabilny tułów.",
+      "Zginaj kolana i biodra.",
+      "Wróć do pozycji stojącej."
+    ]
+  },
+  {
+    "id": "core-plank",
+    "name": "Plank",
+    "muscleGroup": "Brzuch",
+    "secondaryMuscles": ["Barki", "Pośladki"],
+    "equipment": "Masa ciała",
+    "difficulty": "Początkujący",
+    "type": "Stabilizacja",
+    "description": "Ćwiczenie izometryczne rozwijające stabilizację tułowia.",
+    "instructions": [
+      "Ustaw przedramiona na podłodze.",
+      "Utrzymuj ciało w jednej linii.",
+      "Napnij brzuch i pośladki.",
+      "Utrzymuj pozycję bez zapadania bioder."
+    ]
+  }
+]
