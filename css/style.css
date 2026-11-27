@@ -623,3 +623,44 @@ button {
         padding: 20px;
     }
 }
+
+/* POPRAWKA WIDOCZNOŚCI ĆWICZEŃ */
+
+.exercise-difficulty {
+    color: #ffffff !important;
+    background: #444b45 !important;
+    border: 1px solid #687568;
+    font-weight: 600;
+}
+
+.exercise-details summary {
+    display: block;
+    padding: 12px 0;
+    cursor: pointer;
+    color: #a3e635 !important;
+    font-weight: bold;
+    list-style: none;
+}
+
+.exercise-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.exercise-details summary::after {
+    content: "  ▼";
+}
+
+.exercise-details[open] summary::after {
+    content: "  ▲";
+}
+
+.exercise-details {
+    display: block;
+    position: relative;
+    z-index: 2;
+}
+
+.exercise-details ol {
+    display: block;
+    padding-left: 25px;
+}
