@@ -2,48 +2,40 @@
    HOMEFIT TRACKER
    ========================================= */
 
-// NAVIGATION — selectors match index.html.
-const navButtons = document.querySelectorAll(".nav-item");
-const sections = document.querySelectorAll(".content-section");
-const pageTitle = document.getElementById("page-title");
+// ---------- CONSTANTS ----------
 
-const sectionTitles = {
+const DRAFT_KEY = "homefit-workout-draft";
+const SAVED_WORKOUTS_KEY = "homefit-saved-workouts";
+const EXERCISES_URL = "data/exercises.json";
+const DEFAULT_SECTION = "dashboard";
+
+const SECTION_TITLES = {
     dashboard: "Dashboard",
     workouts: "Treningi",
     exercises: "Ćwiczenia",
     progress: "Postępy"
 };
 
-navButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-        const target = button.dataset.section;
-        const targetSection = document.getElementById(target);
+// Jedno źródło prawdy dla parametrów serii (walidacja + atrybuty inputów)
+const PARAMS = {
+    sets: { label: "Serie", min: 1, max: 50, integer: true, fallback: 3 },
+    reps: { label: "Powtórzenia", min: 1, max: 500, integer: true, fallback: 10 },
+    weight: { label: "Ciężar (kg)", min: 0, max: 1000, integer: false, fallback: 0, step: 0.5 }
+};
 
-        if (!targetSection || !targetSection.classList.contains("content-section")) return;
-
-        navButtons.forEach((item) => item.classList.toggle("active", item === button));
-        sections.forEach((section) => section.classList.toggle("active", section === targetSection));
-
-        if (pageTitle) pageTitle.textContent = sectionTitles[target] || target;
-    });
-});
-
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, (character) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[character]);
-}
+// ---------- STATE ----------
 
 let exercises = [];
 let workoutItems = [];
 let savedWorkouts = [];
 
-const DRAFT_KEY = "homefit-workout-draft";
-const SAVED_WORKOUTS_KEY = "homefit-saved-workouts";
+// ---------- DOM ----------
+
+const navButtons = document.querySelectorAll(".nav-item");
+const sections = document.querySelectorAll(".content-section");
+const pageTitle = document.getElementById("page-title");
+
+const statExercises = document.getElementById("stat-exercises");
 
 const exerciseList = document.getElementById("exercise-list");
 const exerciseCount = document.getElementById("exercise-count");
@@ -63,9 +55,109 @@ const savedWorkoutNameInput = document.getElementById("saved-workout-name");
 const saveWorkoutButton = document.getElementById("save-workout-btn");
 const savedWorkoutsList = document.getElementById("saved-workouts-list");
 
+// ---------- HELPERS ----------
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
 function asText(value) {
     return typeof value === "string" ? value : "";
 }
+
+// 1 ćwiczenie, 2–4 ćwiczenia, 5+ ćwiczeń (z wyjątkiem 12–14)
+function exerciseWord(count) {
+    if (count === 1) return "ćwiczenie";
+    const lastTwo = count % 100;
+    const last = count % 10;
+    return last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14)
+        ? "ćwiczenia"
+        : "ćwiczeń";
+}
+
+function makePlanId() {
+    if (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function") {
+        return globalThis.crypto.randomUUID();
+    }
+    return `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
+
+function clampParam(field, value) {
+    const { min, max, integer, fallback } = PARAMS[field];
+    let number = Number(value);
+    if (!Number.isFinite(number)) number = fallback;
+    if (integer) number = Math.floor(number);
+    return Math.min(max, Math.max(min, number));
+}
+
+// ---------- TOAST (zamiast alert) ----------
+
+let toastElement = null;
+let toastTimer = null;
+
+function createToast() {
+    toastElement = document.createElement("div");
+    toastElement.className = "toast";
+    toastElement.setAttribute("role", "status");
+    toastElement.setAttribute("aria-live", "polite");
+    document.body.appendChild(toastElement);
+}
+
+function showToast(message, type = "info") {
+    if (!toastElement) createToast();
+
+    toastElement.textContent = message;
+    toastElement.dataset.type = type;
+    toastElement.classList.add("visible");
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastElement.classList.remove("visible"), 3200);
+}
+
+// ---------- NAVIGATION (routing po hashu) ----------
+
+function sectionFromHash() {
+    const name = location.hash.slice(1);
+    return Object.prototype.hasOwnProperty.call(SECTION_TITLES, name) ? name : DEFAULT_SECTION;
+}
+
+function showSection(name) {
+    const targetSection = document.getElementById(name);
+    if (!targetSection || !targetSection.classList.contains("content-section")) return;
+
+    navButtons.forEach((button) => {
+        const isActive = button.dataset.section === name;
+        button.classList.toggle("active", isActive);
+        if (isActive) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+    });
+
+    sections.forEach((section) => section.classList.toggle("active", section === targetSection));
+
+    const title = SECTION_TITLES[name] || name;
+    if (pageTitle) pageTitle.textContent = title;
+    document.title = name === DEFAULT_SECTION ? "HomeFit Tracker" : `${title} · HomeFit Tracker`;
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+navButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        const target = button.dataset.section;
+        if (location.hash === `#${target}`) showSection(target);
+        else location.hash = target; // wywoła hashchange
+    });
+});
+
+window.addEventListener("hashchange", () => showSection(sectionFromHash()));
+
+// ---------- NORMALIZATION ----------
 
 function normalizeExercise(exercise) {
     if (!exercise || typeof exercise !== "object") return null;
@@ -91,34 +183,36 @@ function normalizeExercise(exercise) {
 function normalizeWorkoutItem(item) {
     if (!item || typeof item !== "object") return null;
 
-    const numberOrDefault = (value, fallback, minimum) => {
-        const number = Number(value);
-        return Number.isFinite(number) ? Math.max(minimum, number) : fallback;
-    };
-
     return {
         id: item.id == null ? "" : String(item.id),
         name: asText(item.name),
-        sets: numberOrDefault(item.sets, 3, 1),
-        reps: numberOrDefault(item.reps, 10, 1),
-        weight: numberOrDefault(item.weight, 0, 0)
+        sets: clampParam("sets", item.sets),
+        reps: clampParam("reps", item.reps),
+        weight: clampParam("weight", item.weight)
     };
 }
 
-function normalizePlan(plan, index = 0) {
+function normalizePlan(plan) {
     if (!plan || typeof plan !== "object" || !Array.isArray(plan.items)) return null;
 
-    const items = plan.items.map(normalizeWorkoutItem).filter(Boolean);
-    const id = plan.id == null || String(plan.id).trim() === ""
-        ? `legacy-${index}-${Date.now()}-${Math.random().toString(36).slice(2)}`
-        : String(plan.id);
+    const hasId = plan.id != null && String(plan.id).trim() !== "";
 
     return {
-        id,
+        id: hasId ? String(plan.id) : makePlanId(),
         name: asText(plan.name).trim() || "Plan bez nazwy",
-        items
+        items: plan.items.map(normalizeWorkoutItem).filter(Boolean)
     };
 }
+
+// ---------- DASHBOARD ----------
+
+function updateDashboard() {
+    if (statExercises) {
+        statExercises.textContent = exercises.length > 0 ? String(exercises.length) : "--";
+    }
+}
+
+// ---------- EXERCISE LIBRARY ----------
 
 function renderExercises() {
     if (!exerciseList) return;
@@ -128,9 +222,14 @@ function renderExercises() {
     const selectedEquipment = equipmentFilter ? equipmentFilter.value : "";
 
     const filteredExercises = exercises.filter((exercise) => {
-        const searchableText = [exercise.name, exercise.muscleGroup, exercise.description]
-            .join(" ")
-            .toLocaleLowerCase("pl");
+        const searchableText = [
+            exercise.name,
+            exercise.muscleGroup,
+            exercise.equipment,
+            exercise.type,
+            exercise.description,
+            exercise.secondaryMuscles.join(" ")
+        ].join(" ").toLocaleLowerCase("pl");
 
         return searchableText.includes(searchTerm) &&
             (!selectedMuscle || exercise.muscleGroup === selectedMuscle) &&
@@ -182,25 +281,29 @@ function renderExercises() {
     }).join("");
 }
 
-function populateFilters() {
-    if (muscleFilter) {
-        const muscles = [...new Set(exercises.map((exercise) => exercise.muscleGroup).filter(Boolean))].sort();
-        muscleFilter.innerHTML = `<option value="">Wszystkie grupy</option>` + muscles
-            .map((muscle) => `<option value="${escapeHTML(muscle)}">${escapeHTML(muscle)}</option>`)
-            .join("");
-    }
+function fillSelect(select, placeholder, values) {
+    if (!select) return;
 
-    if (equipmentFilter) {
-        const equipment = [...new Set(exercises.map((exercise) => exercise.equipment).filter(Boolean))].sort();
-        equipmentFilter.innerHTML = `<option value="">Dowolny sprzęt</option>` + equipment
-            .map((item) => `<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`)
-            .join("");
-    }
+    const previous = select.value;
+    select.innerHTML = `<option value="">${placeholder}</option>` + values
+        .map((value) => `<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`)
+        .join("");
+
+    if (values.includes(previous)) select.value = previous;
+}
+
+function populateFilters() {
+    const unique = (key) => [...new Set(exercises.map((exercise) => exercise[key]).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "pl"));
+
+    fillSelect(muscleFilter, "Wszystkie grupy", unique("muscleGroup"));
+    fillSelect(equipmentFilter, "Dowolny sprzęt", unique("equipment"));
 }
 
 if (searchInput) searchInput.addEventListener("input", renderExercises);
 if (muscleFilter) muscleFilter.addEventListener("change", renderExercises);
 if (equipmentFilter) equipmentFilter.addEventListener("change", renderExercises);
+
 if (resetFilters) {
     resetFilters.addEventListener("click", () => {
         if (searchInput) searchInput.value = "";
@@ -209,6 +312,15 @@ if (resetFilters) {
         renderExercises();
     });
 }
+
+// Ponowna próba po błędzie ładowania
+if (exerciseList) {
+    exerciseList.addEventListener("click", (event) => {
+        if (event.target.closest("#retry-load-btn")) loadExercises();
+    });
+}
+
+// ---------- WORKOUT DRAFT ----------
 
 function saveWorkoutDraft() {
     try {
@@ -241,45 +353,70 @@ function loadWorkoutDraft() {
     }
 }
 
+// ---------- WORKOUT BUILDER ----------
+
 function populateWorkoutSelect() {
     if (!workoutExerciseSelect) return;
 
     workoutExerciseSelect.innerHTML = `<option value="">Wybierz ćwiczenie...</option>` +
-        exercises.map((exercise) => `
-            <option value="${escapeHTML(exercise.id)}">${escapeHTML(exercise.name)}</option>
-        `).join("");
+        exercises.map((exercise) =>
+            `<option value="${escapeHTML(exercise.id)}">${escapeHTML(exercise.name)}</option>`
+        ).join("");
 }
 
 function addExerciseToWorkout() {
     if (!workoutExerciseSelect) return;
 
     const selectedId = workoutExerciseSelect.value;
-    if (!selectedId) return;
-
-    const exercise = exercises.find((item) => String(item.id) === String(selectedId));
-    if (!exercise) return;
-
-    if (workoutItems.some((item) => String(item.id) === String(exercise.id))) {
-        alert("To ćwiczenie znajduje się już w treningu.");
+    if (!selectedId) {
+        showToast("Wybierz ćwiczenie z listy.", "error");
         return;
     }
 
-    workoutItems.push({ id: exercise.id, name: exercise.name, sets: 3, reps: 10, weight: 0 });
+    const exercise = exercises.find((item) => item.id === selectedId);
+    if (!exercise) return;
+
+    if (workoutItems.some((item) => item.id === exercise.id)) {
+        showToast("To ćwiczenie znajduje się już w treningu.", "error");
+        return;
+    }
+
+    workoutItems.push({
+        id: exercise.id,
+        name: exercise.name,
+        sets: PARAMS.sets.fallback,
+        reps: PARAMS.reps.fallback,
+        weight: PARAMS.weight.fallback
+    });
+
     workoutExerciseSelect.value = "";
     renderWorkout();
     saveWorkoutDraft();
+    showToast(`Dodano: ${exercise.name}`, "success");
+}
+
+function renderParameterField(index, key, value) {
+    const { label, min, max, step } = PARAMS[key];
+    const inputId = `param-${index}-${key}`;
+    const stepAttribute = step ? ` step="${step}" inputmode="decimal"` : "";
+
+    return `
+        <div class="workout-parameter">
+            <label for="${inputId}">${label}</label>
+            <input id="${inputId}" type="number" min="${min}" max="${max}"${stepAttribute}
+                value="${value}" data-index="${index}" data-field="${key}">
+        </div>
+    `;
 }
 
 function renderWorkout() {
     if (!workoutItemsContainer) return;
 
-    if (workoutItemCount) {
-        const count = workoutItems.length;
-        workoutItemCount.textContent = `${count} ${count === 1 ? "ćwiczenie" : "ćwiczeń"}`;
-    }
-    if (workoutSummaryCount) workoutSummaryCount.textContent = String(workoutItems.length);
+    const count = workoutItems.length;
+    if (workoutItemCount) workoutItemCount.textContent = `${count} ${exerciseWord(count)}`;
+    if (workoutSummaryCount) workoutSummaryCount.textContent = String(count);
 
-    if (workoutItems.length === 0) {
+    if (count === 0) {
         workoutItemsContainer.innerHTML = `
             <div class="workout-empty-state">
                 <p>Twój trening jest pusty.</p>
@@ -296,12 +433,13 @@ function renderWorkout() {
                     <span class="workout-item-number">Ćwiczenie ${index + 1}</span>
                     <h3>${escapeHTML(item.name || "Ćwiczenie")}</h3>
                 </div>
-                <button class="remove-workout-exercise" data-index="${index}" type="button">Usuń</button>
+                <button class="remove-workout-exercise" data-index="${index}" type="button"
+                    aria-label="Usuń ćwiczenie: ${escapeHTML(item.name || index + 1)}">Usuń</button>
             </div>
             <div class="workout-parameters">
-                <div class="workout-parameter"><label>Serie</label><input type="number" min="1" max="50" value="${item.sets}" data-index="${index}" data-field="sets"></div>
-                <div class="workout-parameter"><label>Powtórzenia</label><input type="number" min="1" max="500" value="${item.reps}" data-index="${index}" data-field="reps"></div>
-                <div class="workout-parameter"><label>Ciężar (kg)</label><input type="number" min="0" max="1000" step="0.5" value="${item.weight}" data-index="${index}" data-field="weight"></div>
+                ${renderParameterField(index, "sets", item.sets)}
+                ${renderParameterField(index, "reps", item.reps)}
+                ${renderParameterField(index, "weight", item.weight)}
             </div>
         </article>
     `).join("");
@@ -324,17 +462,13 @@ if (workoutItemsContainer) {
 
     workoutItemsContainer.addEventListener("change", (event) => {
         const input = event.target;
-        if (!input.matches("input[data-field]")) return;
+        if (!input.matches || !input.matches("input[data-field]")) return;
 
         const index = Number(input.dataset.index);
         const field = input.dataset.field;
-        if (!Number.isInteger(index) || !workoutItems[index] || !["sets", "reps", "weight"].includes(field)) return;
+        if (!Number.isInteger(index) || !workoutItems[index] || !PARAMS[field]) return;
 
-        let value = Number(input.value);
-        if (!Number.isFinite(value)) value = field === "weight" ? 0 : 1;
-        if (field === "sets" || field === "reps") value = Math.min(field === "sets" ? 50 : 500, Math.max(1, Math.floor(value)));
-        if (field === "weight") value = Math.min(1000, Math.max(0, value));
-
+        const value = clampParam(field, input.value);
         workoutItems[index][field] = value;
         input.value = String(value);
         saveWorkoutDraft();
@@ -343,12 +477,14 @@ if (workoutItemsContainer) {
 
 if (workoutName) workoutName.addEventListener("input", saveWorkoutDraft);
 
+// ---------- SAVED WORKOUTS ----------
+
 function loadSavedWorkouts() {
     try {
         const stored = localStorage.getItem(SAVED_WORKOUTS_KEY);
         const parsed = stored ? JSON.parse(stored) : [];
         if (!Array.isArray(parsed)) throw new Error("Nieprawidłowy format zapisanych planów.");
-        savedWorkouts = parsed.map((plan, index) => normalizePlan(plan, index)).filter(Boolean);
+        savedWorkouts = parsed.map(normalizePlan).filter(Boolean);
     } catch (error) {
         console.error("Nie udało się wczytać zapisanych planów:", error);
         savedWorkouts = [];
@@ -362,7 +498,7 @@ function persistSavedWorkouts(plans) {
         return true;
     } catch (error) {
         console.error("Nie udało się zapisać planów:", error);
-        alert("Nie udało się zapisać planów w pamięci przeglądarki.");
+        showToast("Nie udało się zapisać planów w pamięci przeglądarki.", "error");
         return false;
     }
 }
@@ -370,17 +506,16 @@ function persistSavedWorkouts(plans) {
 function renderSavedWorkouts() {
     if (!savedWorkoutsList) return;
 
-    const validPlans = savedWorkouts.map(normalizePlan).filter(Boolean);
-    if (validPlans.length === 0) {
+    if (savedWorkouts.length === 0) {
         savedWorkoutsList.innerHTML = `<p class="empty-message">Nie masz jeszcze zapisanych planów.</p>`;
         return;
     }
 
-    savedWorkoutsList.innerHTML = validPlans.map((plan) => `
+    savedWorkoutsList.innerHTML = savedWorkouts.map((plan) => `
         <article class="saved-workout-card" data-id="${escapeHTML(plan.id)}">
             <div class="saved-workout-info">
                 <h4>${escapeHTML(plan.name)}</h4>
-                <p>${plan.items.length} ${plan.items.length === 1 ? "ćwiczenie" : "ćwiczeń"}</p>
+                <p>${plan.items.length} ${exerciseWord(plan.items.length)}</p>
             </div>
             <div class="saved-workout-actions">
                 <button type="button" class="load-saved-workout" data-id="${escapeHTML(plan.id)}">Wczytaj</button>
@@ -390,26 +525,22 @@ function renderSavedWorkouts() {
     `).join("");
 }
 
-function makePlanId() {
-    if (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function") {
-        return globalThis.crypto.randomUUID();
-    }
-    return `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
-}
-
 function saveCurrentWorkout() {
-    const name = savedWorkoutNameInput ? savedWorkoutNameInput.value.trim() : "";
+    // Nazwa planu: pole "Nazwa planu", a jeśli puste — nazwa treningu z kreatora
+    const name = (savedWorkoutNameInput ? savedWorkoutNameInput.value.trim() : "") ||
+        (workoutName ? workoutName.value.trim() : "");
+
     if (!name) {
-        alert("Podaj nazwę planu.");
+        showToast("Podaj nazwę planu.", "error");
         if (savedWorkoutNameInput) savedWorkoutNameInput.focus();
         return;
     }
     if (workoutItems.length === 0) {
-        alert("Dodaj przynajmniej jedno ćwiczenie do planu.");
+        showToast("Dodaj przynajmniej jedno ćwiczenie do planu.", "error");
         return;
     }
     if (savedWorkouts.some((plan) => plan.name.localeCompare(name, "pl", { sensitivity: "accent" }) === 0)) {
-        alert("Plan o tej nazwie już istnieje. Wybierz inną nazwę.");
+        showToast("Plan o tej nazwie już istnieje. Wybierz inną nazwę.", "error");
         if (savedWorkoutNameInput) savedWorkoutNameInput.focus();
         return;
     }
@@ -419,12 +550,37 @@ function saveCurrentWorkout() {
         name,
         items: workoutItems.map((item) => ({ ...item }))
     };
-    const nextPlans = [...savedWorkouts, plan];
 
-    if (!persistSavedWorkouts(nextPlans)) return;
+    if (!persistSavedWorkouts([...savedWorkouts, plan])) return;
+
     renderSavedWorkouts();
     if (savedWorkoutNameInput) savedWorkoutNameInput.value = "";
-    alert("Plan treningowy został zapisany!");
+    showToast("Plan treningowy został zapisany.", "success");
+}
+
+function loadSavedWorkout(id) {
+    const plan = savedWorkouts.find((item) => item.id === String(id));
+    if (!plan) return;
+
+    if (workoutItems.length > 0 &&
+        !confirm("Wczytanie planu zastąpi aktualny trening w kreatorze. Kontynuować?")) return;
+
+    workoutItems = plan.items.map((item) => ({ ...item }));
+    if (workoutName) workoutName.value = plan.name;
+    renderWorkout();
+    saveWorkoutDraft();
+    showToast(`Wczytano plan: ${plan.name}`, "success");
+}
+
+function deleteSavedWorkout(id) {
+    const plan = savedWorkouts.find((item) => item.id === String(id));
+    if (!plan || !confirm(`Czy na pewno chcesz usunąć plan „${plan.name}”?`)) return;
+
+    const nextPlans = savedWorkouts.filter((item) => item.id !== plan.id);
+    if (!persistSavedWorkouts(nextPlans)) return;
+
+    renderSavedWorkouts();
+    showToast("Plan został usunięty.");
 }
 
 if (saveWorkoutButton) {
@@ -432,64 +588,72 @@ if (saveWorkoutButton) {
     saveWorkoutButton.addEventListener("click", saveCurrentWorkout);
 }
 
-function loadSavedWorkout(id) {
-    const plan = savedWorkouts.find((item) => String(item.id) === String(id));
-    if (!plan || !Array.isArray(plan.items)) return;
-
-    if (!confirm("Wczytanie planu zastąpi aktualny trening w kreatorze. Kontynuować?")) return;
-
-    workoutItems = plan.items.map(normalizeWorkoutItem).filter(Boolean);
-    if (workoutName) workoutName.value = plan.name;
-    renderWorkout();
-    saveWorkoutDraft();
-    alert("Plan został wczytany do kreatora.");
-}
-
-function deleteSavedWorkout(id) {
-    const plan = savedWorkouts.find((item) => String(item.id) === String(id));
-    if (!plan || !confirm(`Czy na pewno chcesz usunąć plan „${plan.name}”?`)) return;
-
-    const nextPlans = savedWorkouts.filter((item) => String(item.id) !== String(id));
-    if (!persistSavedWorkouts(nextPlans)) return;
-    renderSavedWorkouts();
+if (savedWorkoutNameInput) {
+    savedWorkoutNameInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") saveCurrentWorkout();
+    });
 }
 
 if (savedWorkoutsList) {
     savedWorkoutsList.addEventListener("click", (event) => {
         const loadButton = event.target.closest(".load-saved-workout");
         const deleteButton = event.target.closest(".delete-saved-workout");
+
         if (loadButton) loadSavedWorkout(loadButton.dataset.id);
         else if (deleteButton) deleteSavedWorkout(deleteButton.dataset.id);
     });
 }
 
-async function initializeApp() {
+// ---------- INIT ----------
+
+// Dane lokalne nie zależą od sieci, więc wczytujemy je zawsze —
+// także gdy exercises.json się nie załaduje.
+function initializeLocalData() {
+    loadWorkoutDraft();
+    renderWorkout();
+    loadSavedWorkouts();
+    renderSavedWorkouts();
+}
+
+async function loadExercises() {
+    if (exerciseList) {
+        exerciseList.innerHTML = `<div class="loading-message">Ładowanie ćwiczeń...</div>`;
+    }
+
     try {
-        const response = await fetch("data/exercises.json");
+        const response = await fetch(EXERCISES_URL);
         if (!response.ok) throw new Error(`Nie udało się pobrać bazy ćwiczeń (${response.status}).`);
 
         const data = await response.json();
         if (!Array.isArray(data)) throw new Error("Baza ćwiczeń ma nieprawidłowy format.");
-        exercises = data.map(normalizeExercise).filter((exercise) => exercise && exercise.id && exercise.name);
+
+        exercises = data
+            .map(normalizeExercise)
+            .filter((exercise) => exercise && exercise.id && exercise.name);
 
         populateFilters();
         renderExercises();
         populateWorkoutSelect();
-        loadWorkoutDraft();
-        renderWorkout();
-        loadSavedWorkouts();
-        renderSavedWorkouts();
     } catch (error) {
         console.error("Błąd HomeFit Tracker:", error);
+        exercises = [];
+
+        if (exerciseCount) exerciseCount.textContent = "0";
         if (exerciseList) {
             exerciseList.innerHTML = `
                 <div class="placeholder-card">
                     <h2>Nie udało się załadować ćwiczeń</h2>
-                    <p>Sprawdź plik data/exercises.json i odśwież stronę.</p>
+                    <p>Sprawdź plik data/exercises.json i spróbuj ponownie.</p>
+                    <button type="button" id="retry-load-btn" class="btn-primary">Spróbuj ponownie</button>
                 </div>
             `;
         }
     }
+
+    updateDashboard();
 }
 
-initializeApp();
+createToast();
+showSection(sectionFromHash());
+initializeLocalData();
+loadExercises();
