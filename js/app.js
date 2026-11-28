@@ -1,544 +1,676 @@
 
-const navigationButtons = document.querySelectorAll(".nav-item");
-const sections = document.querySelectorAll(".content-section");
-const pageTitle = document.querySelector("#page-title");
+/* =========================================
+   HOMEFIT TRACKER
+   ========================================= */
 
-// ==========================================
-// 1. NAWIGACJA
-// ==========================================
+// NAVIGATION
+const navButtons = document.querySelectorAll(".nav-btn");
+const sections = document.querySelectorAll(".section");
+const pageTitle = document.getElementById("page-title");
 
-navigationButtons.forEach((button) => {
+const sectionTitles = {
+    dashboard: "Dashboard",
+    workouts: "Treningi",
+    exercises: "Ćwiczenia",
+    progress: "Postępy"
+};
+
+navButtons.forEach(button => {
     button.addEventListener("click", () => {
-        const targetSection = button.dataset.section;
+        const target = button.dataset.section;
 
-        navigationButtons.forEach((item) => {
-            item.classList.remove("active");
-        });
-
-        sections.forEach((section) => {
-            section.classList.remove("active");
-        });
+        navButtons.forEach(btn => btn.classList.remove("active"));
+        sections.forEach(section => section.classList.remove("active"));
 
         button.classList.add("active");
 
-        document.getElementById(targetSection).classList.add("active");
+        const targetSection = document.getElementById(target);
+        if (targetSection) {
+            targetSection.classList.add("active");
+        }
 
-        const titles = {
-            dashboard: "Dashboard",
-            workouts: "Treningi",
-            exercises: "Ćwiczenia",
-            progress: "Postępy"
-        };
-
-        pageTitle.textContent = titles[targetSection];
+        if (pageTitle) {
+            pageTitle.textContent = sectionTitles[target] || target;
+        }
     });
 });
 
-// ==========================================
-// 2. ZABEZPIECZENIE TEKSTU
-// ==========================================
 
+// HTML SECURITY HELPER
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, (character) => {
-        const entities = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        };
-
-        return entities[character];
-    });
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
 }
 
-// ==========================================
-// 3. BAZA ĆWICZEŃ I FILTRY
-// ==========================================
 
+// DATA
 let exercises = [];
 let workoutItems = [];
+let savedWorkouts = [];
 
-const exerciseList = document.querySelector("#exercise-list");
-const exerciseCount = document.querySelector("#exercise-count");
+const DRAFT_KEY = "homefit-workout-draft";
+const SAVED_WORKOUTS_KEY = "homefit-saved-workouts";
 
-const searchInput = document.querySelector("#exercise-search");
-const muscleFilter = document.querySelector("#muscle-filter");
-const equipmentFilter = document.querySelector("#equipment-filter");
-const resetFilters = document.querySelector("#reset-filters");
 
-const workoutName = document.querySelector("#workout-name");
-const workoutExerciseSelect = document.querySelector("#workout-exercise-select");
-const addExerciseButton = document.querySelector("#add-exercise-btn");
-const workoutItemsContainer = document.querySelector("#workout-items");
-const workoutItemCount = document.querySelector("#workout-item-count");
-const workoutSummaryCount = document.querySelector("#workout-summary-count");
+// EXERCISE LIBRARY ELEMENTS
+const exerciseList = document.getElementById("exercise-list");
+const exerciseCount = document.getElementById("exercise-count");
 
-// ==========================================
-// 4. FILTROWANIE BIBLIOTEKI
-// ==========================================
+const searchInput = document.getElementById("exercise-search");
+const muscleFilter = document.getElementById("muscle-filter");
+const equipmentFilter = document.getElementById("equipment-filter");
+const resetFilters = document.getElementById("reset-filters");
+
+
+// WORKOUT BUILDER ELEMENTS
+const workoutName = document.getElementById("workout-name");
+const workoutExerciseSelect =
+    document.getElementById("workout-exercise-select");
+
+const addExerciseButton = document.getElementById("add-exercise-btn");
+
+const workoutItemsContainer = document.getElementById("workout-items");
+const workoutItemCount = document.getElementById("workout-item-count");
+const workoutSummaryCount = document.getElementById("workout-summary-count");
+
+
+// SAVED WORKOUT ELEMENTS
+const savedWorkoutNameInput =
+    document.getElementById("saved-workout-name");
+
+const saveWorkoutButton =
+    document.getElementById("save-workout-btn");
+
+const savedWorkoutsList =
+    document.getElementById("saved-workouts-list");
+
+
+// =========================================
+// EXERCISE LIBRARY
+// =========================================
 
 function renderExercises() {
-
     if (!exerciseList) return;
 
-    const searchTerm = searchInput.value.trim().toLowerCase();
-    const selectedMuscle = muscleFilter.value;
-    const selectedEquipment = equipmentFilter.value;
+    const searchTerm = searchInput
+        ? searchInput.value.trim().toLowerCase()
+        : "";
 
-    const filteredExercises = exercises.filter((exercise) => {
+    const selectedMuscle = muscleFilter
+        ? muscleFilter.value
+        : "";
 
-        const matchesSearch = exercise.name
-            .toLowerCase()
-            .includes(searchTerm);
+    const selectedEquipment = equipmentFilter
+        ? equipmentFilter.value
+        : "";
 
-        const matchesMuscle = !selectedMuscle ||
+    const filteredExercises = exercises.filter(exercise => {
+        const matchesSearch =
+            exercise.name.toLowerCase().includes(searchTerm) ||
+            exercise.muscleGroup.toLowerCase().includes(searchTerm) ||
+            exercise.description.toLowerCase().includes(searchTerm);
+
+        const matchesMuscle =
+            !selectedMuscle ||
             exercise.muscleGroup === selectedMuscle;
 
-        const matchesEquipment = !selectedEquipment ||
+        const matchesEquipment =
+            !selectedEquipment ||
             exercise.equipment === selectedEquipment;
 
         return matchesSearch && matchesMuscle && matchesEquipment;
     });
 
-    exerciseCount.textContent = filteredExercises.length;
-
-    if (filteredExercises.length === 0) {
-
-        exerciseList.innerHTML = `
-            <div class="placeholder-card">
-                <h2>Nie znaleziono ćwiczeń</h2>
-                <p>Zmień wyszukiwanie lub filtry.</p>
-            </div>
-        `;
-
-        return;
-    }
-
-    exerciseList.innerHTML = filteredExercises.map((exercise) => {
-
-        const instructions = (exercise.instructions || [])
-            .map((instruction) =>
-                `<li>${escapeHTML(instruction)}</li>`
-            )
-            .join("");
-
-        const secondaryMuscles = (exercise.secondaryMuscles || [])
-            .map((muscle) => escapeHTML(muscle))
-            .join(", ");
-
-        return `
-            <article class="exercise-card">
-
-                <div class="exercise-card-top">
-
-                    <span class="exercise-category">
-                        ${escapeHTML(exercise.type)}
-                    </span>
-
-                    <span class="exercise-difficulty">
-                        ${escapeHTML(exercise.difficulty)}
-                    </span>
-
-                </div>
-
+    exerciseList.innerHTML = filteredExercises.map(exercise => `
+        <article class="exercise-card">
+            <div class="exercise-card-header">
                 <h3>${escapeHTML(exercise.name)}</h3>
+                <span class="difficulty">
+                    ${escapeHTML(exercise.difficulty || "Nie określono")}
+                </span>
+            </div>
 
-                <p class="exercise-description">
-                    ${escapeHTML(exercise.description)}
-                </p>
+            <div class="exercise-meta">
+                <span>${escapeHTML(exercise.muscleGroup)}</span>
+                <span>${escapeHTML(exercise.equipment)}</span>
+            </div>
 
-                <div class="exercise-meta">
+            <p>${escapeHTML(exercise.description)}</p>
 
-                    <div>
-                        <span class="meta-label">Grupa mięśniowa</span>
-                        <span>${escapeHTML(exercise.muscleGroup)}</span>
-                    </div>
-
-                    <div>
-                        <span class="meta-label">Sprzęt</span>
-                        <span>${escapeHTML(exercise.equipment)}</span>
-                    </div>
-
+            <details>
+                <summary>Instrukcja wykonania</summary>
+                <div class="exercise-instructions">
+                    ${Array.isArray(exercise.instructions)
+                        ? exercise.instructions.map(step =>
+                            `<p>${escapeHTML(step)}</p>`
+                        ).join("")
+                        : escapeHTML(exercise.instructions || "")
+                    }
                 </div>
+            </details>
+        </article>
+    `).join("");
 
-                <div class="exercise-secondary">
-
-                    <span class="meta-label">
-                        Dodatkowo angażuje
-                    </span>
-
-                    <span>${secondaryMuscles || "Brak"}</span>
-
-                </div>
-
-                <details class="exercise-details">
-
-                    <summary>Instrukcja wykonania</summary>
-
-                    <ol>
-                        ${instructions}
-                    </ol>
-
-                </details>
-
-            </article>
-        `;
-    }).join("");
+    if (exerciseCount) {
+        exerciseCount.textContent = filteredExercises.length;
+    }
 }
 
-// ==========================================
-// 5. FILTRY
-// ==========================================
 
+// FILTERS
 function populateFilters() {
+    if (!muscleFilter || !equipmentFilter) return;
 
     const muscles = [...new Set(
-        exercises.map((exercise) => exercise.muscleGroup)
+        exercises.map(exercise => exercise.muscleGroup)
     )].sort();
 
     const equipment = [...new Set(
-        exercises.map((exercise) => exercise.equipment)
+        exercises.map(exercise => exercise.equipment)
     )].sort();
 
-    muscles.forEach((muscle) => {
+    muscleFilter.innerHTML = `
+        <option value="">Wszystkie grupy mięśniowe</option>
+        ${muscles.map(muscle => `
+            <option value="${escapeHTML(muscle)}">
+                ${escapeHTML(muscle)}
+            </option>
+        `).join("")}
+    `;
 
-        const option = document.createElement("option");
+    equipmentFilter.innerHTML = `
+        <option value="">Cały sprzęt</option>
+        ${equipment.map(item => `
+            <option value="${escapeHTML(item)}">
+                ${escapeHTML(item)}
+            </option>
+        `).join("")}
+    `;
+}
 
-        option.value = muscle;
-        option.textContent = muscle;
+if (searchInput) {
+    searchInput.addEventListener("input", renderExercises);
+}
 
-        muscleFilter.appendChild(option);
-    });
+if (muscleFilter) {
+    muscleFilter.addEventListener("change", renderExercises);
+}
 
-    equipment.forEach((item) => {
+if (equipmentFilter) {
+    equipmentFilter.addEventListener("change", renderExercises);
+}
 
-        const option = document.createElement("option");
+if (resetFilters) {
+    resetFilters.addEventListener("click", () => {
+        if (searchInput) searchInput.value = "";
+        if (muscleFilter) muscleFilter.value = "";
+        if (equipmentFilter) equipmentFilter.value = "";
 
-        option.value = item;
-        option.textContent = item;
-
-        equipmentFilter.appendChild(option);
+        renderExercises();
     });
 }
 
-searchInput.addEventListener("input", renderExercises);
-muscleFilter.addEventListener("change", renderExercises);
-equipmentFilter.addEventListener("change", renderExercises);
 
-resetFilters.addEventListener("click", () => {
+// =========================================
+// WORKOUT DRAFT
+// =========================================
 
-    searchInput.value = "";
-    muscleFilter.value = "";
-    equipmentFilter.value = "";
-
-    renderExercises();
-});
-
-// ==========================================
-// 6. KREATOR TRENINGU
-// ==========================================
-
-// Wczytywanie roboczego treningu
-function loadWorkoutDraft() {
-
-    try {
-
-        const savedDraft = localStorage.getItem("homefit-workout-draft");
-
-        if (!savedDraft) return;
-
-        const draft = JSON.parse(savedDraft);
-
-        workoutItems = Array.isArray(draft.items)
-            ? draft.items
-            : [];
-
-        workoutName.value = draft.name || "";
-
-    } catch (error) {
-
-        workoutItems = [];
-
-        console.error("Nie udało się odczytać treningu.", error);
-    }
-}
-
-// Zapisywanie roboczego treningu
 function saveWorkoutDraft() {
-
     try {
-
         const draft = {
-            name: workoutName.value,
+            name: workoutName ? workoutName.value : "",
             items: workoutItems
         };
 
-        localStorage.setItem(
-            "homefit-workout-draft",
-            JSON.stringify(draft)
-        );
-
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     } catch (error) {
-
-        console.error("Nie udało się zapisać treningu.", error);
+        console.error("Nie udało się zapisać wersji roboczej:", error);
     }
 }
 
-// Wypełnienie listy wyboru ćwiczeń
-function populateWorkoutSelect() {
+function loadWorkoutDraft() {
+    try {
+        const draft = localStorage.getItem(DRAFT_KEY);
 
-    workoutExerciseSelect.innerHTML = `
-        <option value="">Wybierz ćwiczenie...</option>
-    `;
+        if (!draft) return;
 
-    exercises.forEach((exercise) => {
+        const parsedDraft = JSON.parse(draft);
 
-        const option = document.createElement("option");
+        if (workoutName) {
+            workoutName.value = parsedDraft.name || "";
+        }
 
-        option.value = exercise.id;
-        option.textContent = exercise.name;
-
-        workoutExerciseSelect.appendChild(option);
-    });
+        workoutItems = Array.isArray(parsedDraft.items)
+            ? parsedDraft.items
+            : [];
+    } catch (error) {
+        console.error("Nie udało się wczytać wersji roboczej:", error);
+        workoutItems = [];
+    }
 }
 
-// Dodawanie ćwiczenia
+
+// =========================================
+// WORKOUT BUILDER
+// =========================================
+
+function populateWorkoutSelect() {
+    if (!workoutExerciseSelect) return;
+
+    workoutExerciseSelect.innerHTML = `
+        <option value="">Wybierz ćwiczenie</option>
+        ${exercises.map(exercise => `
+            <option value="${escapeHTML(exercise.id)}">
+                ${escapeHTML(exercise.name)}
+            </option>
+        `).join("")}
+    `;
+}
+
 function addExerciseToWorkout() {
+    if (!workoutExerciseSelect) return;
 
     const selectedId = workoutExerciseSelect.value;
 
-    if (!selectedId) return;
-
-    // Zapobieganie duplikatom
-    const alreadyAdded = workoutItems.some(
-        (item) => String(item.id) === String(selectedId)
-    );
-
-    if (alreadyAdded) {
-
-        alert("To ćwiczenie znajduje się już w treningu.");
-
+    if (!selectedId) {
+        alert("Najpierw wybierz ćwiczenie.");
         return;
     }
 
     const exercise = exercises.find(
-        (item) => String(item.id) === String(selectedId)
+        item => String(item.id) === String(selectedId)
     );
 
     if (!exercise) return;
 
-    workoutItems.push({
+    const alreadyAdded = workoutItems.some(
+        item => String(item.id) === String(exercise.id)
+    );
 
+    if (alreadyAdded) {
+        alert("To ćwiczenie znajduje się już w planie.");
+        return;
+    }
+
+    workoutItems.push({
         id: exercise.id,
         name: exercise.name,
-
         sets: 3,
         reps: 10,
         weight: 0
-
     });
 
     workoutExerciseSelect.value = "";
 
-    saveWorkoutDraft();
     renderWorkout();
+    saveWorkoutDraft();
 }
 
-// ==========================================
-// 7. WYŚWIETLANIE TRENINGU
-// ==========================================
-
 function renderWorkout() {
+    if (!workoutItemsContainer) return;
 
-    const count = workoutItems.length;
-
-    workoutItemCount.textContent = `${count} ćwiczeń`;
-    workoutSummaryCount.textContent = count;
-
-    if (count === 0) {
-
+    if (workoutItems.length === 0) {
         workoutItemsContainer.innerHTML = `
-            <div class="workout-empty-state">
-                <p>Twój trening jest pusty.</p>
-                <p>Dodaj pierwsze ćwiczenie powyżej.</p>
-            </div>
+            <p class="empty-message">
+                Dodaj ćwiczenia, aby stworzyć trening.
+            </p>
         `;
-
-        return;
-    }
-
-    workoutItemsContainer.innerHTML = workoutItems.map((item, index) => {
-
-        return `
-            <article class="workout-item" data-index="${index}">
-
+    } else {
+        workoutItemsContainer.innerHTML = workoutItems.map((item, index) => `
+            <div class="workout-item" data-index="${index}">
                 <div class="workout-item-header">
-
-                    <div>
-                        <span class="workout-item-number">
-                            Ćwiczenie ${index + 1}
-                        </span>
-
-                        <h3>${escapeHTML(item.name)}</h3>
-                    </div>
+                    <h4>${escapeHTML(item.name)}</h4>
 
                     <button
+                        type="button"
                         class="remove-workout-exercise"
                         data-index="${index}"
-                        type="button"
+                        aria-label="Usuń ćwiczenie"
                     >
                         Usuń
                     </button>
-
                 </div>
 
                 <div class="workout-parameters">
-
-                    <div class="workout-parameter">
-
-                        <label>Serie</label>
-
+                    <label>
+                        Serie
                         <input
                             type="number"
                             min="1"
-                            max="50"
-                            value="${item.sets}"
+                            max="99"
+                            value="${escapeHTML(item.sets)}"
                             data-index="${index}"
                             data-field="sets"
                         >
+                    </label>
 
-                    </div>
-
-                    <div class="workout-parameter">
-
-                        <label>Powtórzenia</label>
-
+                    <label>
+                        Powtórzenia
                         <input
                             type="number"
                             min="1"
-                            max="500"
-                            value="${item.reps}"
+                            max="999"
+                            value="${escapeHTML(item.reps)}"
                             data-index="${index}"
                             data-field="reps"
                         >
+                    </label>
 
-                    </div>
-
-                    <div class="workout-parameter">
-
-                        <label>Ciężar (kg)</label>
-
+                    <label>
+                        Obciążenie (kg)
                         <input
                             type="number"
                             min="0"
-                            max="1000"
+                            max="999"
                             step="0.5"
-                            value="${item.weight}"
+                            value="${escapeHTML(item.weight)}"
                             data-index="${index}"
                             data-field="weight"
                         >
-
-                    </div>
-
+                    </label>
                 </div>
+            </div>
+        `).join("");
+    }
 
-            </article>
-        `;
-    }).join("");
+    if (workoutItemCount) {
+        workoutItemCount.textContent = workoutItems.length;
+    }
+
+    if (workoutSummaryCount) {
+        workoutSummaryCount.textContent = workoutItems.length;
+    }
 }
 
-// ==========================================
-// 8. OBSŁUGA ZMIAN W TRENINGU
-// ==========================================
 
-// Dodawanie
-addExerciseButton.addEventListener("click", addExerciseToWorkout);
+// ADD EXERCISE
+if (addExerciseButton) {
+    addExerciseButton.addEventListener("click", addExerciseToWorkout);
+}
 
-// Usuwanie
-workoutItemsContainer.addEventListener("click", (event) => {
 
-    const button = event.target.closest(".remove-workout-exercise");
+// REMOVE EXERCISE
+if (workoutItemsContainer) {
+    workoutItemsContainer.addEventListener("click", event => {
+        const removeButton = event.target.closest(
+            ".remove-workout-exercise"
+        );
 
-    if (!button) return;
+        if (!removeButton) return;
 
-    const index = Number(button.dataset.index);
+        const index = Number(removeButton.dataset.index);
 
-    workoutItems.splice(index, 1);
+        if (!Number.isInteger(index)) return;
 
-    saveWorkoutDraft();
-    renderWorkout();
-});
+        workoutItems.splice(index, 1);
 
-// Zmiana parametrów
-workoutItemsContainer.addEventListener("change", (event) => {
+        renderWorkout();
+        saveWorkoutDraft();
+    });
 
-    const input = event.target;
+    // CHANGE PARAMETERS
+    workoutItemsContainer.addEventListener("change", event => {
+        const input = event.target;
 
-    if (!input.matches("input[data-field]")) return;
+        if (!input.matches("input[data-field]")) return;
 
-    const index = Number(input.dataset.index);
-    const field = input.dataset.field;
+        const index = Number(input.dataset.index);
+        const field = input.dataset.field;
 
-    if (!workoutItems[index]) return;
+        if (!Number.isInteger(index) || !workoutItems[index]) return;
 
-    let value = Number(input.value);
+        let value = Number(input.value);
 
-    if (!Number.isFinite(value)) value = 0;
+        if (!Number.isFinite(value)) {
+            value = 0;
+        }
 
-    if (field === "sets" || field === "reps") {
-        value = Math.max(1, Math.floor(value));
+        if (field === "sets" || field === "reps") {
+            value = Math.max(1, Math.floor(value));
+        }
+
+        if (field === "weight") {
+            value = Math.max(0, value);
+        }
+
+        workoutItems[index][field] = value;
+
+        saveWorkoutDraft();
+    });
+}
+
+
+// WORKOUT NAME
+if (workoutName) {
+    workoutName.addEventListener("input", saveWorkoutDraft);
+}
+
+
+// =========================================
+// SAVED WORKOUTS
+// =========================================
+
+function loadSavedWorkouts() {
+    try {
+        const stored = localStorage.getItem(SAVED_WORKOUTS_KEY);
+
+        savedWorkouts = stored ? JSON.parse(stored) : [];
+
+        if (!Array.isArray(savedWorkouts)) {
+            savedWorkouts = [];
+        }
+    } catch (error) {
+        console.error("Nie udało się wczytać zapisanych planów:", error);
+        savedWorkouts = [];
+    }
+}
+
+function saveSavedWorkoutsToStorage() {
+    try {
+        localStorage.setItem(
+            SAVED_WORKOUTS_KEY,
+            JSON.stringify(savedWorkouts)
+        );
+    } catch (error) {
+        console.error("Nie udało się zapisać planów:", error);
+        alert("Nie udało się zapisać planów w pamięci przeglądarki.");
+    }
+}
+
+function renderSavedWorkouts() {
+    if (!savedWorkoutsList) return;
+
+    if (savedWorkouts.length === 0) {
+        savedWorkoutsList.innerHTML = `
+            <p class="empty-message">
+                Nie masz jeszcze zapisanych planów.
+            </p>
+        `;
+        return;
     }
 
-    if (field === "weight") {
-        value = Math.max(0, value);
+    savedWorkoutsList.innerHTML = savedWorkouts.map(plan => `
+        <div class="saved-workout-card" data-id="${escapeHTML(plan.id)}">
+            <div class="saved-workout-info">
+                <h4>${escapeHTML(plan.name)}</h4>
+
+                <p>
+                    ${plan.items.length} ćwiczeń
+                </p>
+            </div>
+
+            <div class="saved-workout-actions">
+                <button
+                    type="button"
+                    class="load-saved-workout"
+                    data-id="${escapeHTML(plan.id)}"
+                >
+                    Wczytaj
+                </button>
+
+                <button
+                    type="button"
+                    class="delete-saved-workout"
+                    data-id="${escapeHTML(plan.id)}"
+                >
+                    Usuń
+                </button>
+            </div>
+        </div>
+    `).join("");
+}
+
+
+// SAVE PLAN
+function saveCurrentWorkout() {
+    const name = savedWorkoutNameInput
+        ? savedWorkoutNameInput.value.trim()
+        : "";
+
+    if (!name) {
+        alert("Podaj nazwę planu.");
+        if (savedWorkoutNameInput) {
+            savedWorkoutNameInput.focus();
+        }
+        return;
     }
 
-    workoutItems[index][field] = value;
+    if (workoutItems.length === 0) {
+        alert("Dodaj przynajmniej jedno ćwiczenie do planu.");
+        return;
+    }
 
-    saveWorkoutDraft();
+    const plan = {
+        id: String(Date.now()),
+        name: name,
+        items: workoutItems.map(item => ({
+            ...item
+        }))
+    };
+
+    savedWorkouts.push(plan);
+
+    saveSavedWorkoutsToStorage();
+    renderSavedWorkouts();
+
+    if (savedWorkoutNameInput) {
+        savedWorkoutNameInput.value = "";
+    }
+
+    alert("Plan treningowy został zapisany!");
+}
+
+if (saveWorkoutButton) {
+    saveWorkoutButton.addEventListener("click", saveCurrentWorkout);
+}
+
+
+// LOAD PLAN
+function loadSavedWorkout(id) {
+    const plan = savedWorkouts.find(
+        item => String(item.id) === String(id)
+    );
+
+    if (!plan) return;
+
+    const confirmed = confirm(
+        "Wczytanie planu zastąpi aktualny trening w kreatorze. Kontynuować?"
+    );
+
+    if (!confirmed) return;
+
+    workoutItems = plan.items.map(item => ({
+        ...item
+    }));
+
+    if (workoutName) {
+        workoutName.value = plan.name;
+    }
+
     renderWorkout();
-});
+    saveWorkoutDraft();
 
-// Zmiana nazwy
-workoutName.addEventListener("input", saveWorkoutDraft);
+    alert("Plan został wczytany do kreatora.");
+}
 
-// ==========================================
-// 9. INICJALIZACJA
-// ==========================================
+
+// DELETE PLAN
+function deleteSavedWorkout(id) {
+    const plan = savedWorkouts.find(
+        item => String(item.id) === String(id)
+    );
+
+    if (!plan) return;
+
+    const confirmed = confirm(
+        `Czy na pewno chcesz usunąć plan "${plan.name}"?`
+    );
+
+    if (!confirmed) return;
+
+    savedWorkouts = savedWorkouts.filter(
+        item => String(item.id) !== String(id)
+    );
+
+    saveSavedWorkoutsToStorage();
+    renderSavedWorkouts();
+}
+
+
+// SAVED PLAN BUTTONS
+if (savedWorkoutsList) {
+    savedWorkoutsList.addEventListener("click", event => {
+        const loadButton = event.target.closest(".load-saved-workout");
+        const deleteButton = event.target.closest(".delete-saved-workout");
+
+        if (loadButton) {
+            loadSavedWorkout(loadButton.dataset.id);
+        }
+
+        if (deleteButton) {
+            deleteSavedWorkout(deleteButton.dataset.id);
+        }
+    });
+}
+
+
+// =========================================
+// INITIALIZATION
+// =========================================
 
 async function initializeApp() {
-
     try {
-
         const response = await fetch("data/exercises.json");
 
         if (!response.ok) {
-            throw new Error("Błąd pobierania bazy ćwiczeń.");
+            throw new Error("Nie udało się pobrać bazy ćwiczeń.");
         }
 
         exercises = await response.json();
 
-        // Biblioteka
         populateFilters();
         renderExercises();
 
-        // Kreator
         populateWorkoutSelect();
+
         loadWorkoutDraft();
         renderWorkout();
 
-    } catch (error) {
+        loadSavedWorkouts();
+        renderSavedWorkouts();
 
-        console.error("Błąd inicjalizacji HomeFit:", error);
+    } catch (error) {
+        console.error("Błąd HomeFit Tracker:", error);
 
         if (exerciseList) {
-
             exerciseList.innerHTML = `
-                <div class="placeholder-card">
-                    <h2>Nie udało się załadować ćwiczeń</h2>
-                    <p>Sprawdź plik data/exercises.json.</p>
-                </div>
+                <p class="empty-message">
+                    Nie udało się załadować bazy ćwiczeń.
+                </p>
             `;
         }
     }
