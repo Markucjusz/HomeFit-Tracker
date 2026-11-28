@@ -13,9 +13,7 @@
   <meta property="og:description" content="Twórz plany treningów domowych i przeglądaj bazę ćwiczeń.">
   <meta property="og:locale" content="pl_PL">
 
-  <!-- Favicon (inline SVG, bez dodatkowego pliku) -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231e2327'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EH%3C/text%3E%3C/svg%3E">
-
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231e2327'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Arial' text-anchor='middle' fill='%23a3e635'%3EH%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -26,7 +24,7 @@
 
   <div class="app-container">
 
-    <!-- SIDEBAR -->
+    <!-- PASEK BOCZNY -->
     <aside class="sidebar">
       <div class="brand">
         <span class="brand-icon" aria-hidden="true">H</span>
@@ -35,7 +33,7 @@
 
       <nav class="navigation" aria-label="Główna nawigacja">
         <button type="button" class="nav-item active" data-section="dashboard">
-          <span aria-hidden="true">⌂</span> Dashboard
+          <span aria-hidden="true">⌂</span> Panel główny
         </button>
         <button type="button" class="nav-item" data-section="workouts">
           <span aria-hidden="true">▤</span> Treningi
@@ -50,17 +48,17 @@
 
       <div class="sidebar-footer">
         <span>HomeFit Tracker</span>
-        <small>Version 0.1</small>
+        <small>Wersja 0.1</small>
       </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
+    <!-- TREŚĆ GŁÓWNA -->
     <main class="main-content">
 
       <header class="topbar">
         <div>
-          <p class="eyebrow">YOUR PERSONAL FITNESS SPACE</p>
-          <h1 id="page-title">Dashboard</h1>
+          <p class="eyebrow">TWÓJ OSOBISTY OBSZAR FITNESS</p>
+          <h1 id="page-title">Panel główny</h1>
         </div>
 
         <div class="topbar-label">
@@ -69,7 +67,7 @@
         </div>
       </header>
 
-      <!-- DASHBOARD -->
+      <!-- PANEL GŁÓWNY -->
       <section id="dashboard" class="content-section active" aria-labelledby="dashboard-heading">
         <div class="welcome-card">
           <div>
@@ -127,33 +125,24 @@
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">▤</span>
             <h3>Plan treningowy</h3>
-            <p>
-              Twórz własne plany i dopasowuj ćwiczenia
-              do swoich możliwości.
-            </p>
+            <p>Twórz własne plany i dopasowuj ćwiczenia do swoich możliwości.</p>
           </article>
 
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">◈</span>
             <h3>Baza ćwiczeń</h3>
-            <p>
-              Przeglądaj ćwiczenia, poznawaj technikę
-              i filtruj je według mięśni oraz sprzętu.
-            </p>
+            <p>Przeglądaj ćwiczenia, poznawaj technikę i filtruj je według mięśni oraz sprzętu.</p>
           </article>
 
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">↗</span>
             <h3>Śledzenie postępów</h3>
-            <p>
-              Wkrótce: analiza ciężarów, powtórzeń,
-              treningów i pomiarów ciała.
-            </p>
+            <p>Wkrótce: analiza ciężarów, powtórzeń, treningów i pomiarów ciała.</p>
           </article>
         </div>
       </section>
 
-      <!-- WORKOUT BUILDER -->
+      <!-- TWORZENIE TRENINGU -->
       <section id="workouts" class="content-section" aria-labelledby="workouts-heading">
         <div class="section-heading">
           <h2 id="workouts-heading">Moje treningi</h2>
@@ -163,31 +152,23 @@
         <div class="workout-builder">
           <div class="workout-builder-header">
             <div>
-              <span class="eyebrow">WORKOUT BUILDER</span>
+              <span class="eyebrow">KREATOR TRENINGU</span>
               <h2>Nowy trening</h2>
             </div>
           </div>
 
           <div class="workout-name-field">
             <label for="workout-name">Nazwa treningu</label>
-            <input
-              type="text"
-              id="workout-name"
-              placeholder="Np. Trening całego ciała"
-              maxlength="60"
-              autocomplete="off"
-            >
+            <input type="text" id="workout-name" placeholder="Np. Trening całego ciała" maxlength="60" autocomplete="off">
           </div>
 
           <div class="workout-selection">
             <h3>Dodaj ćwiczenia</h3>
-
             <div class="workout-add-row">
               <label for="workout-exercise-select" class="visually-hidden">Wybierz ćwiczenie do dodania</label>
               <select id="workout-exercise-select">
                 <option value="">Wybierz ćwiczenie...</option>
               </select>
-
               <button id="add-exercise-btn" type="button">+ Dodaj</button>
             </div>
           </div>
@@ -197,7 +178,6 @@
               <h3>Twój zestaw</h3>
               <span id="workout-item-count" aria-live="polite">0 ćwiczeń</span>
             </div>
-
             <div id="workout-items" aria-live="polite">
               <div class="workout-empty-state">
                 <p>Twój trening jest pusty.</p>
@@ -216,30 +196,20 @@
 
         <div class="saved-workouts-section">
           <h3>Zapisz swój plan</h3>
-
           <div class="save-workout-form">
             <label for="saved-workout-name" class="visually-hidden">Nazwa planu</label>
-            <input
-              type="text"
-              id="saved-workout-name"
-              placeholder="Nazwa planu, np. Trening A"
-              maxlength="60"
-              autocomplete="off"
-            >
-            <button id="save-workout-btn" class="btn-primary" type="button">
-              Zapisz plan
-            </button>
+            <input type="text" id="saved-workout-name" placeholder="Nazwa planu, np. Trening A" maxlength="60" autocomplete="off">
+            <button id="save-workout-btn" class="btn-primary" type="button">Zapisz plan</button>
           </div>
 
           <h3>Moje zapisane plany</h3>
-
           <div id="saved-workouts-list" aria-live="polite">
             <p class="empty-message">Nie masz jeszcze zapisanych planów.</p>
           </div>
         </div>
       </section>
 
-      <!-- EXERCISE LIBRARY -->
+      <!-- BIBLIOTEKA ĆWICZEŃ -->
       <section id="exercises" class="content-section" aria-labelledby="exercises-heading">
         <div class="section-heading">
           <h2 id="exercises-heading">Biblioteka ćwiczeń</h2>
@@ -248,60 +218,45 @@
 
         <div class="exercise-library-header">
           <div>
-            <span class="eyebrow">EXERCISE LIBRARY</span>
+            <span class="eyebrow">BIBLIOTEKA ĆWICZEŃ</span>
             <h2>Twoja baza ćwiczeń</h2>
           </div>
-
           <div class="exercise-count" aria-live="polite">
             <span id="exercise-count">0</span>
             <span>ćwiczeń</span>
           </div>
         </div>
 
-        <!-- SEARCH AND FILTERS -->
         <div class="exercise-filters">
           <div class="exercise-search">
             <label for="exercise-search">Szukaj ćwiczenia</label>
-            <input
-              type="search"
-              id="exercise-search"
-              placeholder="Np. przysiad, pompki..."
-              autocomplete="off"
-            >
+            <input type="search" id="exercise-search" placeholder="Np. przysiad, pompki..." autocomplete="off">
           </div>
 
           <div class="exercise-filter">
             <label for="muscle-filter">Grupa mięśniowa</label>
-            <select id="muscle-filter">
-              <option value="">Wszystkie grupy</option>
-            </select>
+            <select id="muscle-filter"><option value="">Wszystkie grupy</option></select>
           </div>
 
           <div class="exercise-filter">
             <label for="equipment-filter">Sprzęt</label>
-            <select id="equipment-filter">
-              <option value="">Dowolny sprzęt</option>
-            </select>
+            <select id="equipment-filter"><option value="">Dowolny sprzęt</option></select>
           </div>
 
           <button id="reset-filters" type="button">Wyczyść filtry</button>
         </div>
 
-        <!-- EXERCISE CARDS -->
         <div id="exercise-list" class="exercise-grid" aria-live="polite">
           <div class="loading-message">Ładowanie ćwiczeń...</div>
         </div>
       </section>
 
-      <!-- PROGRESS -->
+      <!-- POSTĘPY -->
       <section id="progress" class="content-section" aria-labelledby="progress-heading">
         <div class="placeholder-card">
           <span class="placeholder-icon" aria-hidden="true">↗</span>
           <h2 id="progress-heading">Twoje postępy</h2>
-          <p>
-            Tutaj będziemy analizować wyniki treningów,
-            ciężary, pomiary i historię aktywności.
-          </p>
+          <p>Tutaj będziemy analizować wyniki treningów, ciężary, pomiary i historię aktywności.</p>
           <span class="coming-soon">MODUŁ W PRZYGOTOWANIU</span>
         </div>
       </section>
@@ -312,4 +267,3 @@
   <script src="js/app.js" defer></script>
 </body>
 </html>
-
