@@ -15,13 +15,16 @@
 
     <div class="app-container">
 
+        <!-- SIDEBAR -->
         <aside class="sidebar">
+
             <div class="brand">
                 <span class="brand-icon">H</span>
                 <span>HomeFit</span>
             </div>
 
             <nav class="navigation">
+
                 <button class="nav-item active" data-section="dashboard">
                     <span>⌂</span> Dashboard
                 </button>
@@ -37,17 +40,21 @@
                 <button class="nav-item" data-section="progress">
                     <span>↗</span> Postępy
                 </button>
+
             </nav>
 
             <div class="sidebar-footer">
                 <span>HomeFit Tracker</span>
                 <small>Version 0.1</small>
             </div>
+
         </aside>
 
+        <!-- MAIN CONTENT -->
         <main class="main-content">
 
             <header class="topbar">
+
                 <div>
                     <p class="eyebrow">YOUR PERSONAL FITNESS SPACE</p>
                     <h1 id="page-title">Dashboard</h1>
@@ -57,14 +64,19 @@
                     <span class="status-dot"></span>
                     <span>Wersja testowa</span>
                 </div>
+
             </header>
 
+            <!-- DASHBOARD -->
             <section id="dashboard" class="content-section active">
 
                 <div class="welcome-card">
+
                     <div>
                         <p class="eyebrow">TWÓJ RUCH. TWÓJ POSTĘP.</p>
+
                         <h2>Buduj siłę krok po kroku.</h2>
+
                         <p>
                             Trenuj w domu, zapisuj swoje wyniki
                             i obserwuj, jak zmieniasz się z każdym tygodniem.
@@ -72,6 +84,7 @@
                     </div>
 
                     <div class="welcome-symbol">✦</div>
+
                 </div>
 
                 <div class="section-heading">
@@ -91,7 +104,7 @@
                     <article class="stat-card">
                         <span class="stat-icon">◈</span>
                         <p>Ćwiczenia</p>
-                        <h3>0</h3>
+                        <h3>17</h3>
                         <small>W bazie ćwiczeń</small>
                     </article>
 
@@ -147,158 +160,196 @@
 
                 </div>
 
-            
-<section id="workouts" class="content-section">
+            </section>
 
-    <div class="section-heading">
-        <h2>Moje treningi</h2>
-        <p>Twórz i konfiguruj własne zestawy ćwiczeń.</p>
-    </div>
+            <!-- WORKOUT BUILDER -->
+            <section id="workouts" class="content-section">
 
-    <div class="workout-builder">
-
-        <div class="workout-builder-header">
-            <div>
-                <span class="eyebrow">WORKOUT BUILDER</span>
-                <h2>Nowy trening</h2>
-            </div>
-        </div>
-
-        <div class="workout-name-field">
-            <label for="workout-name">Nazwa treningu</label>
-
-            <input
-                type="text"
-                id="workout-name"
-                placeholder="Np. Trening całego ciała"
-            >
-        </div>
-
-        <div class="workout-selection">
-
-            <h3>Dodaj ćwiczenia</h3>
-
-            <div class="workout-add-row">
-
-                <select id="workout-exercise-select">
-                    <option value="">Wybierz ćwiczenie...</option>
-                </select>
-
-                <button id="add-exercise-btn" type="button">
-                    + Dodaj
-                </button>
-
-            </div>
-
-        </div>
-
-        <div class="workout-items-container">
-
-            <div class="workout-items-header">
-                <h3>Twój zestaw</h3>
-
-                <span id="workout-item-count">
-                    0 ćwiczeń
-                </span>
-            </div>
-
-            <div id="workout-items">
-
-                <div class="workout-empty-state">
-                    <p>Twój trening jest pusty.</p>
-                    <p>Dodaj pierwsze ćwiczenie powyżej.</p>
+                <div class="section-heading">
+                    <h2>Moje treningi</h2>
+                    <p>Twórz i konfiguruj własne zestawy ćwiczeń.</p>
                 </div>
 
-            </div>
+                <div class="workout-builder">
 
-        </div>
+                    <div class="workout-builder-header">
+                        <div>
+                            <span class="eyebrow">WORKOUT BUILDER</span>
+                            <h2>Nowy trening</h2>
+                        </div>
+                    </div>
 
-        <div class="workout-summary">
+                    <div class="workout-name-field">
 
-            <div>
-                <span class="meta-label">Liczba ćwiczeń</span>
-                <strong id="workout-summary-count">0</strong>
-            </div>
+                        <label for="workout-name">
+                            Nazwa treningu
+                        </label>
 
-        </div>
+                        <input
+                            type="text"
+                            id="workout-name"
+                            placeholder="Np. Trening całego ciała"
+                        >
 
-    </div>
+                    </div>
 
-</section>
+                    <div class="workout-selection">
 
+                        <h3>Dodaj ćwiczenia</h3>
 
-            
-<section id="exercises" class="content-section">
+                        <div class="workout-add-row">
 
-    <div class="section-heading">
-        <h2>Biblioteka ćwiczeń</h2>
-        <p>Przeglądaj ćwiczenia i poznawaj ich technikę.</p>
-    </div>
+                            <select id="workout-exercise-select">
+                                <option value="">
+                                    Wybierz ćwiczenie...
+                                </option>
+                            </select>
 
-    <div class="exercise-library-header">
-        <div>
-            <span class="eyebrow">EXERCISE LIBRARY</span>
-            <h2>Twoja baza ćwiczeń</h2>
-        </div>
+                            <button id="add-exercise-btn" type="button">
+                                + Dodaj
+                            </button>
 
-        <div class="exercise-count">
-            <span id="exercise-count">0</span>
-            <span>ćwiczeń</span>
-        </div>
-    </div>
+                        </div>
 
-<div class="exercise-filters">
+                    </div>
 
-    <div class="exercise-search">
-        <label for="exercise-search">Szukaj ćwiczenia</label>
-        <input
-            type="text"
-            id="exercise-search"
-            placeholder="Np. przysiad, pompki..."
-        >
-    </div>
+                    <div class="workout-items-container">
 
-    <div class="exercise-filter">
-        <label for="muscle-filter">Grupa mięśniowa</label>
-        <select id="muscle-filter">
-            <option value="">Wszystkie grupy</option>
-        </select>
-    </div>
+                        <div class="workout-items-header">
+                            <h3>Twój zestaw</h3>
 
-    <div class="exercise-filter">
-        <label for="equipment-filter">Sprzęt</label>
-        <select id="equipment-filter">
-            <option value="">Dowolny sprzęt</option>
-        </select>
-    </div>
+                            <span id="workout-item-count">
+                                0 ćwiczeń
+                            </span>
+                        </div>
 
-    <button id="reset-filters" type="button">
-        Wyczyść filtry
-    </button>
+                        <div id="workout-items">
 
-</div>
+                            <div class="workout-empty-state">
+                                <p>Twój trening jest pusty.</p>
+                                <p>Dodaj pierwsze ćwiczenie powyżej.</p>
+                            </div>
 
-    <div id="exercise-list" class="exercise-grid">
+                        </div>
 
-        <div class="loading-message">
-            Ładowanie ćwiczeń...
-        </div>
+                    </div>
 
-    </div>
+                    <div class="workout-summary">
 
-</section>
+                        <div>
+                            <span class="meta-label">
+                                Liczba ćwiczeń
+                            </span>
 
+                            <strong id="workout-summary-count">0</strong>
+                        </div>
 
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- EXERCISE LIBRARY -->
+            <section id="exercises" class="content-section">
+
+                <div class="section-heading">
+                    <h2>Biblioteka ćwiczeń</h2>
+                    <p>Przeglądaj ćwiczenia i poznawaj ich technikę.</p>
+                </div>
+
+                <div class="exercise-library-header">
+
+                    <div>
+                        <span class="eyebrow">EXERCISE LIBRARY</span>
+                        <h2>Twoja baza ćwiczeń</h2>
+                    </div>
+
+                    <div class="exercise-count">
+                        <span id="exercise-count">0</span>
+                        <span>ćwiczeń</span>
+                    </div>
+
+                </div>
+
+                <!-- SEARCH AND FILTERS -->
+                <div class="exercise-filters">
+
+                    <div class="exercise-search">
+
+                        <label for="exercise-search">
+                            Szukaj ćwiczenia
+                        </label>
+
+                        <input
+                            type="text"
+                            id="exercise-search"
+                            placeholder="Np. przysiad, pompki..."
+                        >
+
+                    </div>
+
+                    <div class="exercise-filter">
+
+                        <label for="muscle-filter">
+                            Grupa mięśniowa
+                        </label>
+
+                        <select id="muscle-filter">
+                            <option value="">Wszystkie grupy</option>
+                        </select>
+
+                    </div>
+
+                    <div class="exercise-filter">
+
+                        <label for="equipment-filter">
+                            Sprzęt
+                        </label>
+
+                        <select id="equipment-filter">
+                            <option value="">Dowolny sprzęt</option>
+                        </select>
+
+                    </div>
+
+                    <button id="reset-filters" type="button">
+                        Wyczyść filtry
+                    </button>
+
+                </div>
+
+                <!-- EXERCISE CARDS -->
+                <div id="exercise-list" class="exercise-grid">
+
+                    <div class="loading-message">
+                        Ładowanie ćwiczeń...
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- PROGRESS -->
             <section id="progress" class="content-section">
+
                 <div class="placeholder-card">
+
                     <span class="placeholder-icon">↗</span>
+
                     <h2>Twoje postępy</h2>
+
                     <p>
                         Tutaj będziemy analizować wyniki treningów,
                         ciężary, pomiary i historię aktywności.
                     </p>
-                    <span class="coming-soon">MODUŁ W PRZYGOTOWANIU</span>
+
+                    <span class="coming-soon">
+                        MODUŁ W PRZYGOTOWANIU
+                    </span>
+
                 </div>
+
             </section>
 
         </main>
