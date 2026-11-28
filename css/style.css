@@ -1,29 +1,35 @@
-
 /* =========================================
-   HOMEFIT TRACKER
-   Main stylesheet
+   HOMEFIT TRACKER — Main stylesheet
 ========================================= */
 
 /* ---------- VARIABLES ---------- */
 
 :root {
+    color-scheme: dark;
+
     --background: #111411;
     --surface: #1b201c;
     --surface-light: #252c26;
+    --sidebar-bg: #171b17;
     --border: #303830;
+    --border-hover: #53694a;
 
     --text: #f0f3ef;
     --muted: #9ba69b;
 
     --accent: #a3e635;
     --accent-dark: #293821;
+    --on-accent: #172014;
 
     --danger: #ff7777;
+    --danger-border: #b65b5b;
 
+    --radius: 18px;
+    --radius-sm: 10px;
     --sidebar-width: 250px;
 }
 
-/* ---------- RESET ---------- */
+/* ---------- RESET & BASE ---------- */
 
 * {
     box-sizing: border-box;
@@ -37,6 +43,7 @@ html {
 
 body {
     min-height: 100vh;
+    min-height: 100dvh;
     background: var(--background);
     color: var(--text);
     font-family: Arial, Helvetica, sans-serif;
@@ -67,26 +74,156 @@ a {
     text-decoration: none;
 }
 
-/* ---------- MAIN LAYOUT ---------- */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- SHARED COMPONENTS ---------- */
+
+/* Karty */
+.stat-card,
+.feature-card,
+.exercise-card,
+.workout-item,
+.workout-name-field,
+.workout-selection,
+.workout-summary,
+.saved-workouts-section,
+.placeholder-card,
+.exercise-filters {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+/* Karty z efektem hover */
+.stat-card,
+.feature-card,
+.exercise-card {
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.stat-card:hover,
+.feature-card:hover,
+.exercise-card:hover {
+    border-color: var(--border-hover);
+}
+
+.feature-card:hover,
+.exercise-card:hover {
+    transform: translateY(-2px);
+}
+
+/* Ikony w ciemnozielonych kafelkach */
+.stat-icon,
+.feature-icon,
+.welcome-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-dark);
+    color: var(--accent);
+}
+
+/* Pola formularzy */
+.exercise-filters input,
+.exercise-filters select,
+.workout-name-field input,
+.workout-add-row select,
+.workout-parameter input,
+.save-workout-form input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-light);
+    color: var(--text);
+    font-size: 14px;
+}
+
+/* Przyciski główne */
+.workout-add-row button,
+.btn-primary {
+    padding: 12px 18px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: bold;
+    transition: filter 0.2s ease;
+}
+
+.workout-add-row button:hover,
+.btn-primary:hover {
+    filter: brightness(1.1);
+}
+
+/* Przyciski drugorzędne */
+#reset-filters,
+.remove-workout-exercise {
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-light);
+    color: var(--text);
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+#reset-filters:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.remove-workout-exercise {
+    color: var(--muted);
+}
+
+.remove-workout-exercise:hover {
+    border-color: var(--danger-border);
+    color: var(--danger);
+}
+
+/* Etykiety formularzy */
+.exercise-filters label,
+.workout-name-field label,
+.workout-parameter label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ---------- LAYOUT ---------- */
 
 .app-container {
     display: flex;
     min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 36px;
 }
 
 /* ---------- SIDEBAR ---------- */
 
 .sidebar {
+    display: flex;
+    flex-direction: column;
     width: var(--sidebar-width);
     min-width: var(--sidebar-width);
     min-height: 100vh;
-
-    display: flex;
-    flex-direction: column;
-
     padding: 28px 20px;
-
-    background: #171b17;
+    background: var(--sidebar-bg);
     border-right: 1px solid var(--border);
 }
 
@@ -94,28 +231,22 @@ a {
     display: flex;
     align-items: center;
     gap: 12px;
-
+    margin-bottom: 42px;
     font-size: 22px;
     font-weight: bold;
-
-    margin-bottom: 42px;
 }
 
 .brand-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 40px;
     height: 40px;
-
     border-radius: 12px;
-
     background: var(--accent);
-    color: #172014;
-
-    font-weight: bold;
+    color: var(--on-accent);
     font-size: 22px;
+    font-weight: bold;
 }
 
 .navigation {
@@ -128,27 +259,21 @@ a {
     display: flex;
     align-items: center;
     gap: 12px;
-
     width: 100%;
-
     padding: 14px 16px;
-
     border: 1px solid transparent;
     border-radius: 12px;
-
     background: transparent;
     color: var(--muted);
-
-    text-align: left;
     font-size: 15px;
-
-    transition: 0.2s ease;
+    text-align: left;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .nav-item span {
     width: 24px;
-    text-align: center;
     font-size: 18px;
+    text-align: center;
 }
 
 .nav-item:hover {
@@ -166,10 +291,8 @@ a {
     display: flex;
     flex-direction: column;
     gap: 5px;
-
     margin-top: auto;
     padding-top: 24px;
-
     color: var(--muted);
     font-size: 12px;
 }
@@ -178,41 +301,27 @@ a {
     opacity: 0.7;
 }
 
-/* ---------- MAIN CONTENT ---------- */
-
-.main-content {
-    flex: 1;
-    min-width: 0;
-
-    padding: 36px;
-}
-
 /* ---------- TOP BAR ---------- */
 
 .topbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     gap: 20px;
-
     margin-bottom: 36px;
 }
 
 .topbar h1 {
+    margin-top: 5px;
     font-size: 30px;
     font-weight: 700;
-    margin-top: 5px;
 }
 
 .eyebrow {
     display: inline-block;
-
     color: var(--accent);
-
     font-size: 11px;
     font-weight: bold;
-
     letter-spacing: 1.5px;
 }
 
@@ -220,13 +329,10 @@ a {
     display: flex;
     align-items: center;
     gap: 8px;
-
     padding: 10px 14px;
-
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 30px;
-
     color: var(--muted);
     font-size: 12px;
 }
@@ -234,7 +340,6 @@ a {
 .status-dot {
     width: 8px;
     height: 8px;
-
     border-radius: 50%;
     background: var(--accent);
 }
@@ -254,8 +359,8 @@ a {
 }
 
 .section-heading h2 {
-    font-size: 24px;
     margin-bottom: 6px;
+    font-size: 24px;
 }
 
 .section-heading p {
@@ -263,103 +368,56 @@ a {
     font-size: 14px;
 }
 
-/* ---------- DASHBOARD WELCOME ---------- */
+/* ---------- DASHBOARD ---------- */
 
 .welcome-card {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     gap: 24px;
-
+    margin-bottom: 36px;
     padding: 36px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #273322,
-            #1b201c 70%
-        );
-
+    background: linear-gradient(135deg, #273322, var(--surface) 70%);
     border: 1px solid #394832;
     border-radius: 22px;
-
-    margin-bottom: 36px;
 }
 
 .welcome-card h2 {
+    margin: 14px 0;
     font-size: 32px;
     line-height: 1.3;
-
-    margin: 14px 0;
 }
 
 .welcome-card p {
-    color: var(--muted);
     max-width: 600px;
+    color: var(--muted);
 }
 
 .welcome-symbol {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
     width: 100px;
     height: 100px;
-
     min-width: 100px;
-
     border-radius: 25px;
-
-    background: var(--accent-dark);
-    color: var(--accent);
-
     font-size: 48px;
 }
 
-/* ---------- DASHBOARD STATS ---------- */
-
 .stats-grid {
     display: grid;
-
-    grid-template-columns:
-        repeat(4, minmax(0, 1fr));
-
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 18px;
-
     margin-bottom: 36px;
 }
 
 .stat-card {
     padding: 24px;
-
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-
-    transition: 0.2s ease;
-}
-
-.stat-card:hover {
-    border-color: #53694a;
 }
 
 .stat-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
     width: 42px;
     height: 42px;
-
-    border-radius: 12px;
-
-    background: var(--accent-dark);
-    color: var(--accent);
-
-    font-size: 20px;
-
     margin-bottom: 18px;
+    border-radius: 12px;
+    font-size: 20px;
 }
 
 .stat-card p {
@@ -368,8 +426,8 @@ a {
 }
 
 .stat-card h3 {
-    font-size: 28px;
     margin: 8px 0;
+    font-size: 28px;
 }
 
 .stat-card small {
@@ -377,53 +435,27 @@ a {
     font-size: 12px;
 }
 
-/* ---------- DASHBOARD FEATURES ---------- */
-
 .feature-grid {
     display: grid;
-
-    grid-template-columns:
-        repeat(3, minmax(0, 1fr));
-
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
 }
 
 .feature-card {
     padding: 24px;
-
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-
-    transition: 0.2s ease;
-}
-
-.feature-card:hover {
-    border-color: #53694a;
-    transform: translateY(-2px);
 }
 
 .feature-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
     width: 45px;
     height: 45px;
-
-    border-radius: 12px;
-
-    background: var(--accent-dark);
-    color: var(--accent);
-
-    font-size: 22px;
-
     margin-bottom: 18px;
+    border-radius: 12px;
+    font-size: 22px;
 }
 
 .feature-card h3 {
-    font-size: 18px;
     margin-bottom: 10px;
+    font-size: 18px;
 }
 
 .feature-card p {
@@ -436,21 +468,17 @@ a {
    EXERCISE LIBRARY
 ========================================= */
 
-/* ---------- LIBRARY HEADER ---------- */
-
 .exercise-library-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     gap: 20px;
-
     margin: 24px 0;
 }
 
 .exercise-library-header h2 {
-    font-size: 24px;
     margin-top: 8px;
+    font-size: 24px;
 }
 
 .exercise-count {
@@ -458,20 +486,17 @@ a {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     min-width: 90px;
-
     padding: 14px;
-
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 14px;
 }
 
 .exercise-count span:first-child {
+    color: var(--accent);
     font-size: 24px;
     font-weight: bold;
-    color: var(--accent);
 }
 
 .exercise-count span:last-child {
@@ -479,24 +504,15 @@ a {
     font-size: 12px;
 }
 
-/* ---------- FILTERS ---------- */
+/* Filtry */
 
 .exercise-filters {
     display: grid;
-
-    grid-template-columns:
-        2fr 1fr 1fr auto;
-
+    grid-template-columns: 2fr 1fr 1fr auto;
     align-items: end;
-
     gap: 16px;
-
     margin-bottom: 24px;
     padding: 20px;
-
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
 }
 
 .exercise-search,
@@ -506,102 +522,33 @@ a {
     gap: 8px;
 }
 
-.exercise-filters label {
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.exercise-filters input,
-.exercise-filters select {
-    width: 100%;
-    min-width: 0;
-
-    padding: 12px;
-
-    border-radius: 10px;
-    border: 1px solid var(--border);
-
-    background: var(--surface-light);
-    color: var(--text);
-
-    font-size: 14px;
-}
-
-.exercise-filters input:focus,
-.exercise-filters select:focus {
-    outline: 1px solid var(--accent);
-}
-
-#reset-filters {
-    padding: 12px 16px;
-
-    border-radius: 10px;
-    border: 1px solid var(--border);
-
-    background: var(--surface-light);
-    color: var(--text);
-
-    cursor: pointer;
-
-    transition: 0.2s ease;
-}
-
-#reset-filters:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-}
-
-/* ---------- EXERCISE GRID ---------- */
+/* Siatka i karta ćwiczenia */
 
 .exercise-grid {
     display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
 }
 
-/* ---------- EXERCISE CARD ---------- */
-
 .exercise-card {
-    background: var(--surface);
-
-    border: 1px solid var(--border);
-    border-radius: 18px;
-
     padding: 24px;
-
-    transition:
-        border-color 0.2s ease,
-        transform 0.2s ease;
-}
-
-.exercise-card:hover {
-    border-color: #53694a;
-    transform: translateY(-2px);
 }
 
 .exercise-card-top {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-
     gap: 10px;
-    flex-wrap: wrap;
-
     margin-bottom: 18px;
 }
 
 .exercise-category,
 .exercise-difficulty {
     display: inline-block;
-
-    font-size: 12px;
-
     padding: 8px 10px;
-
     border-radius: 8px;
+    font-size: 12px;
 }
 
 .exercise-category {
@@ -610,39 +557,28 @@ a {
 }
 
 .exercise-difficulty {
-    color: #ffffff !important;
-
-    background: #444b45 !important;
-
+    background: #444b45;
     border: 1px solid #687568;
-
+    color: #fff;
     font-weight: 600;
 }
 
 .exercise-card h3 {
-    font-size: 20px;
     margin-bottom: 12px;
+    font-size: 20px;
 }
 
 .exercise-description {
+    margin-bottom: 20px;
     color: var(--muted);
-
     font-size: 14px;
     line-height: 1.7;
-
-    margin-bottom: 20px;
 }
-
-/* ---------- EXERCISE META ---------- */
 
 .exercise-meta {
     display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-
     margin-bottom: 18px;
 }
 
@@ -650,19 +586,14 @@ a {
     display: flex;
     flex-direction: column;
     gap: 8px;
-
-    background: var(--surface-light);
-
-    border-radius: 12px;
-
     padding: 14px;
-
+    background: var(--surface-light);
+    border-radius: 12px;
     font-size: 13px;
 }
 
 .meta-label {
     color: var(--muted);
-
     font-size: 11px;
     letter-spacing: 0.5px;
 }
@@ -671,38 +602,28 @@ a {
     display: flex;
     flex-direction: column;
     gap: 8px;
-
     margin-bottom: 18px;
-
-    font-size: 13px;
     color: var(--text);
+    font-size: 13px;
 }
 
-/* ---------- EXERCISE DETAILS ---------- */
+/* Szczegóły (technika) */
 
 .exercise-details {
-    display: block;
     position: relative;
     z-index: 2;
-
-    border-top: 1px solid var(--border);
-
     padding-top: 16px;
+    border-top: 1px solid var(--border);
 }
 
 .exercise-details summary {
     display: block;
-
     padding: 12px 0;
-
-    cursor: pointer;
-
-    color: var(--accent) !important;
-
+    color: var(--accent);
     font-size: 14px;
     font-weight: bold;
-
     list-style: none;
+    cursor: pointer;
 }
 
 .exercise-details summary::-webkit-details-marker {
@@ -718,28 +639,21 @@ a {
 }
 
 .exercise-details ol {
-    display: block;
-
-    padding-left: 25px;
     margin-top: 16px;
+    padding-left: 25px;
 }
 
 .exercise-details li {
+    margin-bottom: 10px;
+    padding-left: 4px;
     color: var(--muted);
-
     font-size: 14px;
     line-height: 1.7;
-
-    padding-left: 4px;
-
-    margin-bottom: 10px;
 }
 
-/* ---------- LOADING ---------- */
-
 .loading-message {
-    color: var(--muted);
     padding: 24px;
+    color: var(--muted);
 }
 
 /* =========================================
@@ -753,55 +667,28 @@ a {
 }
 
 .workout-builder-header h2 {
-    font-size: 24px;
     margin-top: 8px;
+    font-size: 24px;
 }
-
-/* ---------- WORKOUT NAME ---------- */
 
 .workout-name-field {
     display: flex;
     flex-direction: column;
     gap: 10px;
-
     padding: 22px;
-
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
 }
 
 .workout-name-field label {
-    color: var(--muted);
     font-size: 13px;
 }
 
 .workout-name-field input {
-    width: 100%;
-
     padding: 14px;
-
-    border-radius: 10px;
-    border: 1px solid var(--border);
-
-    background: var(--surface-light);
-    color: var(--text);
-
     font-size: 15px;
 }
 
-.workout-name-field input:focus {
-    outline: 1px solid var(--accent);
-}
-
-/* ---------- ADD EXERCISE ---------- */
-
 .workout-selection {
     padding: 22px;
-
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
 }
 
 .workout-selection h3 {
@@ -810,47 +697,9 @@ a {
 
 .workout-add-row {
     display: grid;
-
-    grid-template-columns:
-        minmax(0, 1fr) auto;
-
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
 }
-
-.workout-add-row select {
-    width: 100%;
-    min-width: 0;
-
-    padding: 12px;
-
-    border: 1px solid var(--border);
-    border-radius: 10px;
-
-    background: var(--surface-light);
-    color: var(--text);
-}
-
-.workout-add-row button {
-    padding: 12px 18px;
-
-    border: none;
-    border-radius: 10px;
-
-    background: var(--accent);
-    color: #172014;
-
-    font-weight: bold;
-
-    cursor: pointer;
-
-    transition: 0.2s ease;
-}
-
-.workout-add-row button:hover {
-    filter: brightness(1.1);
-}
-
-/* ---------- WORKOUT LIST ---------- */
 
 .workout-items-container {
     display: flex;
@@ -862,7 +711,6 @@ a {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     gap: 12px;
 }
 
@@ -877,75 +725,39 @@ a {
 
 .workout-empty-state {
     padding: 32px 24px;
-
     background: var(--surface);
-
     border: 1px dashed var(--border);
-    border-radius: 18px;
-
-    text-align: center;
-
+    border-radius: var(--radius);
     color: var(--muted);
     line-height: 1.8;
+    text-align: center;
 }
-
-/* ---------- WORKOUT ITEM ---------- */
 
 .workout-item {
     padding: 24px;
-
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
 }
 
 .workout-item-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     gap: 16px;
-
     margin-bottom: 22px;
 }
 
 .workout-item-header h3 {
-    font-size: 18px;
     margin-top: 8px;
+    font-size: 18px;
 }
 
 .workout-item-number {
-    font-size: 12px;
     color: var(--accent);
+    font-size: 12px;
 }
-
-.remove-workout-exercise {
-    padding: 10px 14px;
-
-    border: 1px solid var(--border);
-    border-radius: 10px;
-
-    background: var(--surface-light);
-    color: var(--muted);
-
-    cursor: pointer;
-
-    transition: 0.2s ease;
-}
-
-.remove-workout-exercise:hover {
-    border-color: #b65b5b;
-    color: var(--danger);
-}
-
-/* ---------- WORKOUT PARAMETERS ---------- */
 
 .workout-parameters {
     display: grid;
-
-    grid-template-columns:
-        repeat(3, minmax(0, 1fr));
-
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
 }
 
@@ -955,41 +767,14 @@ a {
     gap: 10px;
 }
 
-.workout-parameter label {
-    color: var(--muted);
-    font-size: 12px;
-}
-
 .workout-parameter input {
-    width: 100%;
-    min-width: 0;
-
-    padding: 12px;
-
-    border: 1px solid var(--border);
-    border-radius: 10px;
-
-    background: var(--surface-light);
-    color: var(--text);
-
     font-size: 15px;
 }
-
-.workout-parameter input:focus {
-    outline: 1px solid var(--accent);
-}
-
-/* ---------- WORKOUT SUMMARY ---------- */
 
 .workout-summary {
     display: flex;
     gap: 24px;
-
     padding: 24px;
-
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
 }
 
 .workout-summary > div {
@@ -999,8 +784,28 @@ a {
 }
 
 .workout-summary strong {
-    font-size: 28px;
     color: var(--accent);
+    font-size: 28px;
+}
+
+/* ---------- SAVED WORKOUTS ---------- */
+
+.saved-workouts-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 32px;
+    padding: 22px;
+}
+
+.save-workout-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+}
+
+.empty-message {
+    color: var(--muted);
 }
 
 /* =========================================
@@ -1009,11 +814,7 @@ a {
 
 .placeholder-card {
     padding: 40px;
-
-    background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: 20px;
-
     text-align: center;
 }
 
@@ -1028,25 +829,18 @@ a {
 
 .placeholder-icon {
     display: block;
-
-    font-size: 40px;
-    color: var(--accent);
-
     margin-bottom: 20px;
+    color: var(--accent);
+    font-size: 40px;
 }
 
 .coming-soon {
     display: inline-block;
-
     margin-top: 24px;
-
     padding: 10px 14px;
-
-    border-radius: 10px;
-
+    border-radius: var(--radius-sm);
     background: var(--accent-dark);
     color: var(--accent);
-
     font-size: 12px;
     letter-spacing: 1px;
 }
@@ -1055,34 +849,19 @@ a {
    RESPONSIVE
 ========================================= */
 
-/* ---------- TABLETS ---------- */
-
 @media (max-width: 1100px) {
-
     .main-content {
         padding: 28px;
     }
 
-    .stats-grid {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-    }
-
-    .feature-grid {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-    }
-
+    .stats-grid,
+    .feature-grid,
     .exercise-filters {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-/* ---------- SMALL TABLETS ---------- */
-
 @media (max-width: 900px) {
-
     :root {
         --sidebar-width: 210px;
     }
@@ -1104,21 +883,19 @@ a {
     }
 }
 
-/* ---------- MOBILE ---------- */
-
 @media (max-width: 700px) {
-
     .app-container {
         flex-direction: column;
     }
 
     .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
         width: 100%;
         min-width: 0;
         min-height: auto;
-
         padding: 16px;
-
         border-right: none;
         border-bottom: 1px solid var(--border);
     }
@@ -1129,24 +906,17 @@ a {
 
     .navigation {
         display: grid;
-
-        grid-template-columns:
-            repeat(4, minmax(0, 1fr));
-
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 6px;
     }
 
     .nav-item {
         flex-direction: column;
         justify-content: center;
-
         gap: 5px;
-
         padding: 10px 5px;
-
-        text-align: center;
-
         font-size: 11px;
+        text-align: center;
     }
 
     .nav-item span {
@@ -1165,9 +935,7 @@ a {
     .topbar {
         flex-direction: column;
         align-items: flex-start;
-
         gap: 12px;
-
         margin-bottom: 26px;
     }
 
@@ -1176,10 +944,9 @@ a {
     }
 
     .welcome-card {
-        padding: 24px;
-
         flex-direction: column;
         align-items: flex-start;
+        padding: 24px;
     }
 
     .welcome-card h2 {
@@ -1189,16 +956,11 @@ a {
     .welcome-symbol {
         width: 70px;
         height: 70px;
-
         min-width: 70px;
-
         font-size: 36px;
     }
 
     .stats-grid {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-
         gap: 12px;
     }
 
@@ -1210,11 +972,12 @@ a {
         font-size: 24px;
     }
 
-    .feature-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .exercise-grid {
+    .feature-grid,
+    .exercise-grid,
+    .exercise-filters,
+    .workout-add-row,
+    .workout-parameters,
+    .save-workout-form {
         grid-template-columns: 1fr;
     }
 
@@ -1230,23 +993,6 @@ a {
         padding: 20px;
     }
 
-    .exercise-filters {
-        grid-template-columns: 1fr;
-    }
-
-    .exercise-meta {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-    }
-
-    .workout-add-row {
-        grid-template-columns: 1fr;
-    }
-
-    .workout-parameters {
-        grid-template-columns: 1fr;
-    }
-
     .workout-item {
         padding: 18px;
     }
@@ -1256,7 +1002,8 @@ a {
     }
 
     .workout-name-field,
-    .workout-selection {
+    .workout-selection,
+    .saved-workouts-section {
         padding: 18px;
     }
 
@@ -1265,10 +1012,7 @@ a {
     }
 }
 
-/* ---------- VERY SMALL MOBILE ---------- */
-
 @media (max-width: 380px) {
-
     .main-content {
         padding: 16px 12px;
     }
@@ -1277,15 +1021,33 @@ a {
         font-size: 10px;
     }
 
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
-
+    .stats-grid,
     .exercise-meta {
         grid-template-columns: 1fr;
     }
 
     .workout-item-header {
         flex-direction: column;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+
+    .feature-card:hover,
+    .exercise-card:hover {
+        transform: none;
     }
 }
