@@ -147,19 +147,85 @@
 
                 </div>
 
-            </section>
+            
+<section id="workouts" class="content-section">
 
-            <section id="workouts" class="content-section">
-                <div class="placeholder-card">
-                    <span class="placeholder-icon">▤</span>
-                    <h2>Twoje treningi</h2>
-                    <p>
-                        Tutaj będziemy tworzyć plany treningowe,
-                        zapisywać sesje i śledzić wykonane serie.
-                    </p>
-                    <span class="coming-soon">MODUŁ W PRZYGOTOWANIU</span>
+    <div class="section-heading">
+        <h2>Moje treningi</h2>
+        <p>Twórz i konfiguruj własne zestawy ćwiczeń.</p>
+    </div>
+
+    <div class="workout-builder">
+
+        <div class="workout-builder-header">
+            <div>
+                <span class="eyebrow">WORKOUT BUILDER</span>
+                <h2>Nowy trening</h2>
+            </div>
+        </div>
+
+        <div class="workout-name-field">
+            <label for="workout-name">Nazwa treningu</label>
+
+            <input
+                type="text"
+                id="workout-name"
+                placeholder="Np. Trening całego ciała"
+            >
+        </div>
+
+        <div class="workout-selection">
+
+            <h3>Dodaj ćwiczenia</h3>
+
+            <div class="workout-add-row">
+
+                <select id="workout-exercise-select">
+                    <option value="">Wybierz ćwiczenie...</option>
+                </select>
+
+                <button id="add-exercise-btn" type="button">
+                    + Dodaj
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="workout-items-container">
+
+            <div class="workout-items-header">
+                <h3>Twój zestaw</h3>
+
+                <span id="workout-item-count">
+                    0 ćwiczeń
+                </span>
+            </div>
+
+            <div id="workout-items">
+
+                <div class="workout-empty-state">
+                    <p>Twój trening jest pusty.</p>
+                    <p>Dodaj pierwsze ćwiczenie powyżej.</p>
                 </div>
-            </section>
+
+            </div>
+
+        </div>
+
+        <div class="workout-summary">
+
+            <div>
+                <span class="meta-label">Liczba ćwiczeń</span>
+                <strong id="workout-summary-count">0</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
 
             
 <section id="exercises" class="content-section">
