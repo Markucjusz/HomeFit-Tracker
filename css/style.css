@@ -664,3 +664,73 @@ button {
     display: block;
     padding-left: 25px;
 }
+
+/* EXERCISE FILTERS */
+
+.exercise-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+.exercise-search,
+.exercise-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.exercise-filters label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.exercise-filters input,
+.exercise-filters select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-light);
+    color: var(--text);
+    font-size: 14px;
+}
+
+.exercise-filters input:focus,
+.exercise-filters select:focus {
+    outline: 1px solid var(--accent);
+}
+
+#reset-filters {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-light);
+    color: var(--text);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#reset-filters:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+@media (max-width: 900px) {
+    .exercise-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+    .exercise-filters {
+        grid-template-columns: 1fr;
+    }
+}
