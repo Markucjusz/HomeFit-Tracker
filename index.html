@@ -181,6 +181,37 @@
         </div>
     </div>
 
+<div class="exercise-filters">
+
+    <div class="exercise-search">
+        <label for="exercise-search">Szukaj ćwiczenia</label>
+        <input
+            type="text"
+            id="exercise-search"
+            placeholder="Np. przysiad, pompki..."
+        >
+    </div>
+
+    <div class="exercise-filter">
+        <label for="muscle-filter">Grupa mięśniowa</label>
+        <select id="muscle-filter">
+            <option value="">Wszystkie grupy</option>
+        </select>
+    </div>
+
+    <div class="exercise-filter">
+        <label for="equipment-filter">Sprzęt</label>
+        <select id="equipment-filter">
+            <option value="">Dowolny sprzęt</option>
+        </select>
+    </div>
+
+    <button id="reset-filters" type="button">
+        Wyczyść filtry
+    </button>
+
+</div>
+
     <div id="exercise-list" class="exercise-grid">
 
         <div class="loading-message">
