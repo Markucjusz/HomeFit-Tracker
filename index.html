@@ -1,384 +1,314 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeFit Tracker</title>
+  <meta name="description" content="Personalny tracker treningów domowych i postępów fitness.">
+  <meta name="theme-color" content="#1e2327">
 
-    <title>HomeFit Tracker</title>
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HomeFit Tracker">
+  <meta property="og:description" content="Twórz plany treningów domowych i przeglądaj bazę ćwiczeń.">
+  <meta property="og:locale" content="pl_PL">
 
-    <meta name="description" content="Personalny tracker treningów domowych i postępów fitness.">
+  <!-- Favicon (inline SVG, bez dodatkowego pliku) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231e2327'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EH%3C/text%3E%3C/svg%3E">
 
-    <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <div class="app-container">
-
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
-
-            <div class="brand">
-                <span class="brand-icon">H</span>
-                <span>HomeFit</span>
-            </div>
-
-            <nav class="navigation">
-
-                <button class="nav-item active" data-section="dashboard">
-                    <span>⌂</span> Dashboard
-                </button>
-
-                <button class="nav-item" data-section="workouts">
-                    <span>▤</span> Treningi
-                </button>
-
-                <button class="nav-item" data-section="exercises">
-                    <span>◈</span> Ćwiczenia
-                </button>
-
-                <button class="nav-item" data-section="progress">
-                    <span>↗</span> Postępy
-                </button>
-
-            </nav>
-
-            <div class="sidebar-footer">
-                <span>HomeFit Tracker</span>
-                <small>Version 0.1</small>
-            </div>
-
-        </aside>
-
-        <!-- MAIN CONTENT -->
-        <main class="main-content">
-
-            <header class="topbar">
-
-                <div>
-                    <p class="eyebrow">YOUR PERSONAL FITNESS SPACE</p>
-                    <h1 id="page-title">Dashboard</h1>
-                </div>
-
-                <div class="topbar-label">
-                    <span class="status-dot"></span>
-                    <span>Wersja testowa</span>
-                </div>
-
-            </header>
-
-            <!-- DASHBOARD -->
-            <section id="dashboard" class="content-section active">
-
-                <div class="welcome-card">
-
-                    <div>
-                        <p class="eyebrow">TWÓJ RUCH. TWÓJ POSTĘP.</p>
-
-                        <h2>Buduj siłę krok po kroku.</h2>
-
-                        <p>
-                            Trenuj w domu, zapisuj swoje wyniki
-                            i obserwuj, jak zmieniasz się z każdym tygodniem.
-                        </p>
-                    </div>
-
-                    <div class="welcome-symbol">✦</div>
-
-                </div>
-
-                <div class="section-heading">
-                    <h2>Podsumowanie</h2>
-                    <p>Twoje najważniejsze dane treningowe</p>
-                </div>
-
-                <div class="stats-grid">
-
-                    <article class="stat-card">
-                        <span class="stat-icon">▤</span>
-                        <p>Treningi</p>
-                        <h3>0</h3>
-                        <small>Wykonane sesje</small>
-                    </article>
-
-                    <article class="stat-card">
-                        <span class="stat-icon">◈</span>
-                        <p>Ćwiczenia</p>
-                        <h3>17</h3>
-                        <small>W bazie ćwiczeń</small>
-                    </article>
-
-                    <article class="stat-card">
-                        <span class="stat-icon">↗</span>
-                        <p>Postępy</p>
-                        <h3>--</h3>
-                        <small>Statystyki pojawią się później</small>
-                    </article>
-
-                    <article class="stat-card">
-                        <span class="stat-icon">◷</span>
-                        <p>Aktywność</p>
-                        <h3>0</h3>
-                        <small>Treningi w tym tygodniu</small>
-                    </article>
-
-                </div>
-
-                <div class="section-heading">
-                    <h2>Twój panel treningowy</h2>
-                    <p>Najważniejsze funkcje w jednym miejscu</p>
-                </div>
-
-                <div class="feature-grid">
-
-                    <article class="feature-card">
-                        <span class="feature-icon">▤</span>
-                        <h3>Plan treningowy</h3>
-                        <p>
-                            Twórz własne plany i dopasowuj ćwiczenia
-                            do swoich możliwości.
-                        </p>
-                    </article>
-
-                    <article class="feature-card">
-                        <span class="feature-icon">◈</span>
-                        <h3>Baza ćwiczeń</h3>
-                        <p>
-                            Zbieraj ćwiczenia, opisuj technikę
-                            i zarządzaj swoim zestawem aktywności.
-                        </p>
-                    </article>
-
-                    <article class="feature-card">
-                        <span class="feature-icon">↗</span>
-                        <h3>Śledzenie postępów</h3>
-                        <p>
-                            Analizuj ciężary, powtórzenia,
-                            treningi i pomiary ciała.
-                        </p>
-                    </article>
-
-                </div>
-
-            </section>
-
-            <!-- WORKOUT BUILDER -->
-            <section id="workouts" class="content-section">
-
-                <div class="section-heading">
-                    <h2>Moje treningi</h2>
-                    <p>Twórz i konfiguruj własne zestawy ćwiczeń.</p>
-                </div>
-
-                <div class="workout-builder">
-
-                    <div class="workout-builder-header">
-                        <div>
-                            <span class="eyebrow">WORKOUT BUILDER</span>
-                            <h2>Nowy trening</h2>
-                        </div>
-                    </div>
-
-                    <div class="workout-name-field">
-
-                        <label for="workout-name">
-                            Nazwa treningu
-                        </label>
-
-                        <input
-                            type="text"
-                            id="workout-name"
-                            placeholder="Np. Trening całego ciała"
-                        >
-
-                    </div>
-
-                    <div class="workout-selection">
-
-                        <h3>Dodaj ćwiczenia</h3>
-
-                        <div class="workout-add-row">
-
-                            <select id="workout-exercise-select">
-                                <option value="">
-                                    Wybierz ćwiczenie...
-                                </option>
-                            </select>
-
-                            <button id="add-exercise-btn" type="button">
-                                + Dodaj
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                    <div class="workout-items-container">
-
-                        <div class="workout-items-header">
-                            <h3>Twój zestaw</h3>
-
-                            <span id="workout-item-count">
-                                0 ćwiczeń
-                            </span>
-                        </div>
-
-                        <div id="workout-items">
-
-                            <div class="workout-empty-state">
-                                <p>Twój trening jest pusty.</p>
-                                <p>Dodaj pierwsze ćwiczenie powyżej.</p>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="workout-summary">
-
-                        <div>
-                            <span class="meta-label">
-                                Liczba ćwiczeń
-                            </span>
-
-                            <strong id="workout-summary-count">0</strong>
-                        </div>
-
-                    </div>
-
-                </div>
-<div class="saved-workouts-section">
-    <h3>Zapisz swój plan</h3>
-
-    <div class="save-workout-form">
-        <input
-            type="text"
-            id="saved-workout-name"
-            placeholder="Nazwa planu, np. Trening A"
-        >
-
-        <button id="save-workout-btn" class="btn-primary">
-            Zapisz plan
+  <noscript>
+    Ta aplikacja wymaga włączonego JavaScriptu.
+  </noscript>
+
+  <div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">H</span>
+        <span>HomeFit</span>
+      </div>
+
+      <nav class="navigation" aria-label="Główna nawigacja">
+        <button type="button" class="nav-item active" data-section="dashboard">
+          <span aria-hidden="true">⌂</span> Dashboard
         </button>
-    </div>
+        <button type="button" class="nav-item" data-section="workouts">
+          <span aria-hidden="true">▤</span> Treningi
+        </button>
+        <button type="button" class="nav-item" data-section="exercises">
+          <span aria-hidden="true">◈</span> Ćwiczenia
+        </button>
+        <button type="button" class="nav-item" data-section="progress">
+          <span aria-hidden="true">↗</span> Postępy
+        </button>
+      </nav>
 
-    <h3>Moje zapisane plany</h3>
+      <div class="sidebar-footer">
+        <span>HomeFit Tracker</span>
+        <small>Version 0.1</small>
+      </div>
+    </aside>
 
-    <div id="saved-workouts-list">
-        <p class="empty-message">
-            Nie masz jeszcze zapisanych planów.
-        </p>
-    </div>
-</div>
-            </section>
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
 
-            <!-- EXERCISE LIBRARY -->
-            <section id="exercises" class="content-section">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR PERSONAL FITNESS SPACE</p>
+          <h1 id="page-title">Dashboard</h1>
+        </div>
 
-                <div class="section-heading">
-                    <h2>Biblioteka ćwiczeń</h2>
-                    <p>Przeglądaj ćwiczenia i poznawaj ich technikę.</p>
-                </div>
+        <div class="topbar-label">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Wersja testowa</span>
+        </div>
+      </header>
 
-                <div class="exercise-library-header">
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="content-section active" aria-labelledby="dashboard-heading">
+        <div class="welcome-card">
+          <div>
+            <p class="eyebrow">TWÓJ RUCH. TWÓJ POSTĘP.</p>
+            <h2 id="dashboard-heading">Buduj siłę krok po kroku.</h2>
+            <p>
+              Trenuj w domu, zapisuj swoje wyniki
+              i obserwuj, jak zmieniasz się z każdym tygodniem.
+            </p>
+          </div>
+          <div class="welcome-symbol" aria-hidden="true">✦</div>
+        </div>
 
-                    <div>
-                        <span class="eyebrow">EXERCISE LIBRARY</span>
-                        <h2>Twoja baza ćwiczeń</h2>
-                    </div>
+        <div class="section-heading">
+          <h2>Podsumowanie</h2>
+          <p>Twoje najważniejsze dane treningowe</p>
+        </div>
 
-                    <div class="exercise-count">
-                        <span id="exercise-count">0</span>
-                        <span>ćwiczeń</span>
-                    </div>
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-icon" aria-hidden="true">▤</span>
+            <p>Treningi</p>
+            <h3 id="stat-workouts">0</h3>
+            <small>Wykonane sesje</small>
+          </article>
 
-                </div>
+          <article class="stat-card">
+            <span class="stat-icon" aria-hidden="true">◈</span>
+            <p>Ćwiczenia</p>
+            <h3 id="stat-exercises">17</h3>
+            <small>W bazie ćwiczeń</small>
+          </article>
 
-                <!-- SEARCH AND FILTERS -->
-                <div class="exercise-filters">
+          <article class="stat-card">
+            <span class="stat-icon" aria-hidden="true">↗</span>
+            <p>Postępy</p>
+            <h3 id="stat-progress">--</h3>
+            <small>Statystyki pojawią się później</small>
+          </article>
 
-                    <div class="exercise-search">
+          <article class="stat-card">
+            <span class="stat-icon" aria-hidden="true">◷</span>
+            <p>Aktywność</p>
+            <h3 id="stat-week">0</h3>
+            <small>Treningi w tym tygodniu</small>
+          </article>
+        </div>
 
-                        <label for="exercise-search">
-                            Szukaj ćwiczenia
-                        </label>
+        <div class="section-heading">
+          <h2>Twój panel treningowy</h2>
+          <p>Najważniejsze funkcje w jednym miejscu</p>
+        </div>
 
-                        <input
-                            type="text"
-                            id="exercise-search"
-                            placeholder="Np. przysiad, pompki..."
-                        >
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">▤</span>
+            <h3>Plan treningowy</h3>
+            <p>
+              Twórz własne plany i dopasowuj ćwiczenia
+              do swoich możliwości.
+            </p>
+          </article>
 
-                    </div>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">◈</span>
+            <h3>Baza ćwiczeń</h3>
+            <p>
+              Przeglądaj ćwiczenia, poznawaj technikę
+              i filtruj je według mięśni oraz sprzętu.
+            </p>
+          </article>
 
-                    <div class="exercise-filter">
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">↗</span>
+            <h3>Śledzenie postępów</h3>
+            <p>
+              Wkrótce: analiza ciężarów, powtórzeń,
+              treningów i pomiarów ciała.
+            </p>
+          </article>
+        </div>
+      </section>
 
-                        <label for="muscle-filter">
-                            Grupa mięśniowa
-                        </label>
+      <!-- WORKOUT BUILDER -->
+      <section id="workouts" class="content-section" aria-labelledby="workouts-heading">
+        <div class="section-heading">
+          <h2 id="workouts-heading">Moje treningi</h2>
+          <p>Twórz i konfiguruj własne zestawy ćwiczeń.</p>
+        </div>
 
-                        <select id="muscle-filter">
-                            <option value="">Wszystkie grupy</option>
-                        </select>
+        <div class="workout-builder">
+          <div class="workout-builder-header">
+            <div>
+              <span class="eyebrow">WORKOUT BUILDER</span>
+              <h2>Nowy trening</h2>
+            </div>
+          </div>
 
-                    </div>
+          <div class="workout-name-field">
+            <label for="workout-name">Nazwa treningu</label>
+            <input
+              type="text"
+              id="workout-name"
+              placeholder="Np. Trening całego ciała"
+              maxlength="60"
+              autocomplete="off"
+            >
+          </div>
 
-                    <div class="exercise-filter">
+          <div class="workout-selection">
+            <h3>Dodaj ćwiczenia</h3>
 
-                        <label for="equipment-filter">
-                            Sprzęt
-                        </label>
+            <div class="workout-add-row">
+              <label for="workout-exercise-select" class="visually-hidden">Wybierz ćwiczenie do dodania</label>
+              <select id="workout-exercise-select">
+                <option value="">Wybierz ćwiczenie...</option>
+              </select>
 
-                        <select id="equipment-filter">
-                            <option value="">Dowolny sprzęt</option>
-                        </select>
+              <button id="add-exercise-btn" type="button">+ Dodaj</button>
+            </div>
+          </div>
 
-                    </div>
+          <div class="workout-items-container">
+            <div class="workout-items-header">
+              <h3>Twój zestaw</h3>
+              <span id="workout-item-count" aria-live="polite">0 ćwiczeń</span>
+            </div>
 
-                    <button id="reset-filters" type="button">
-                        Wyczyść filtry
-                    </button>
+            <div id="workout-items" aria-live="polite">
+              <div class="workout-empty-state">
+                <p>Twój trening jest pusty.</p>
+                <p>Dodaj pierwsze ćwiczenie powyżej.</p>
+              </div>
+            </div>
+          </div>
 
-                </div>
+          <div class="workout-summary">
+            <div>
+              <span class="meta-label">Liczba ćwiczeń</span>
+              <strong id="workout-summary-count">0</strong>
+            </div>
+          </div>
+        </div>
 
-                <!-- EXERCISE CARDS -->
-                <div id="exercise-list" class="exercise-grid">
+        <div class="saved-workouts-section">
+          <h3>Zapisz swój plan</h3>
 
-                    <div class="loading-message">
-                        Ładowanie ćwiczeń...
-                    </div>
+          <div class="save-workout-form">
+            <label for="saved-workout-name" class="visually-hidden">Nazwa planu</label>
+            <input
+              type="text"
+              id="saved-workout-name"
+              placeholder="Nazwa planu, np. Trening A"
+              maxlength="60"
+              autocomplete="off"
+            >
+            <button id="save-workout-btn" class="btn-primary" type="button">
+              Zapisz plan
+            </button>
+          </div>
 
-                </div>
+          <h3>Moje zapisane plany</h3>
 
-            </section>
+          <div id="saved-workouts-list" aria-live="polite">
+            <p class="empty-message">Nie masz jeszcze zapisanych planów.</p>
+          </div>
+        </div>
+      </section>
 
-            <!-- PROGRESS -->
-            <section id="progress" class="content-section">
+      <!-- EXERCISE LIBRARY -->
+      <section id="exercises" class="content-section" aria-labelledby="exercises-heading">
+        <div class="section-heading">
+          <h2 id="exercises-heading">Biblioteka ćwiczeń</h2>
+          <p>Przeglądaj ćwiczenia i poznawaj ich technikę.</p>
+        </div>
 
-                <div class="placeholder-card">
+        <div class="exercise-library-header">
+          <div>
+            <span class="eyebrow">EXERCISE LIBRARY</span>
+            <h2>Twoja baza ćwiczeń</h2>
+          </div>
 
-                    <span class="placeholder-icon">↗</span>
+          <div class="exercise-count" aria-live="polite">
+            <span id="exercise-count">0</span>
+            <span>ćwiczeń</span>
+          </div>
+        </div>
 
-                    <h2>Twoje postępy</h2>
+        <!-- SEARCH AND FILTERS -->
+        <div class="exercise-filters">
+          <div class="exercise-search">
+            <label for="exercise-search">Szukaj ćwiczenia</label>
+            <input
+              type="search"
+              id="exercise-search"
+              placeholder="Np. przysiad, pompki..."
+              autocomplete="off"
+            >
+          </div>
 
-                    <p>
-                        Tutaj będziemy analizować wyniki treningów,
-                        ciężary, pomiary i historię aktywności.
-                    </p>
+          <div class="exercise-filter">
+            <label for="muscle-filter">Grupa mięśniowa</label>
+            <select id="muscle-filter">
+              <option value="">Wszystkie grupy</option>
+            </select>
+          </div>
 
-                    <span class="coming-soon">
-                        MODUŁ W PRZYGOTOWANIU
-                    </span>
+          <div class="exercise-filter">
+            <label for="equipment-filter">Sprzęt</label>
+            <select id="equipment-filter">
+              <option value="">Dowolny sprzęt</option>
+            </select>
+          </div>
 
-                </div>
+          <button id="reset-filters" type="button">Wyczyść filtry</button>
+        </div>
 
-            </section>
+        <!-- EXERCISE CARDS -->
+        <div id="exercise-list" class="exercise-grid" aria-live="polite">
+          <div class="loading-message">Ładowanie ćwiczeń...</div>
+        </div>
+      </section>
 
-        </main>
+      <!-- PROGRESS -->
+      <section id="progress" class="content-section" aria-labelledby="progress-heading">
+        <div class="placeholder-card">
+          <span class="placeholder-icon" aria-hidden="true">↗</span>
+          <h2 id="progress-heading">Twoje postępy</h2>
+          <p>
+            Tutaj będziemy analizować wyniki treningów,
+            ciężary, pomiary i historię aktywności.
+          </p>
+          <span class="coming-soon">MODUŁ W PRZYGOTOWANIU</span>
+        </div>
+      </section>
 
-    </div>
+    </main>
+  </div>
 
-    <script src="js/app.js"></script>
-
+  <script src="js/app.js" defer></script>
 </body>
 </html>
