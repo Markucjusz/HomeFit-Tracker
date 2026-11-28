@@ -159,6 +159,13 @@ window.addEventListener("hashchange", () => showSection(sectionFromHash()));
 
 // ---------- NORMALIZATION ----------
 
+// Akceptuje string lub tablicę stringów i zawsze zwraca tablicę
+function normalizeList(value) {
+    return (Array.isArray(value) ? value : [value])
+        .filter((item) => typeof item === "string" && item.trim() !== "")
+        .map((item) => item.trim());
+}
+
 function normalizeExercise(exercise) {
     if (!exercise || typeof exercise !== "object") return null;
 
@@ -167,7 +174,7 @@ function normalizeExercise(exercise) {
         id: exercise.id == null ? "" : String(exercise.id),
         name: asText(exercise.name),
         muscleGroup: asText(exercise.muscleGroup),
-        equipment: asText(exercise.equipment),
+        equipment: normalizeList(exercise.equipment),
         difficulty: asText(exercise.difficulty),
         type: asText(exercise.type),
         description: asText(exercise.description),
@@ -225,7 +232,7 @@ function renderExercises() {
         const searchableText = [
             exercise.name,
             exercise.muscleGroup,
-            exercise.equipment,
+            exercise.equipment.join(" "),
             exercise.type,
             exercise.description,
             exercise.secondaryMuscles.join(" ")
@@ -233,7 +240,7 @@ function renderExercises() {
 
         return searchableText.includes(searchTerm) &&
             (!selectedMuscle || exercise.muscleGroup === selectedMuscle) &&
-            (!selectedEquipment || exercise.equipment === selectedEquipment);
+            (!selectedEquipment || exercise.equipment.includes(selectedEquipment));
     });
 
     if (exerciseCount) exerciseCount.textContent = String(filteredExercises.length);
@@ -266,7 +273,7 @@ function renderExercises() {
                 <p class="exercise-description">${escapeHTML(exercise.description)}</p>
                 <div class="exercise-meta">
                     <div><span class="meta-label">Grupa mięśniowa</span><span>${escapeHTML(exercise.muscleGroup || "Nie określono")}</span></div>
-                    <div><span class="meta-label">Sprzęt</span><span>${escapeHTML(exercise.equipment || "Nie określono")}</span></div>
+                    <div><span class="meta-label">Sprzęt</span><span>${escapeHTML(exercise.equipment.join(", ") || "Nie określono")}</span></div>
                 </div>
                 <div class="exercise-secondary">
                     <span class="meta-label">Dodatkowo angażuje</span>
@@ -293,7 +300,7 @@ function fillSelect(select, placeholder, values) {
 }
 
 function populateFilters() {
-    const unique = (key) => [...new Set(exercises.map((exercise) => exercise[key]).filter(Boolean))]
+    const unique = (key) => [...new Set(exercises.flatMap((exercise) => exercise[key]).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, "pl"));
 
     fillSelect(muscleFilter, "Wszystkie grupy", unique("muscleGroup"));
