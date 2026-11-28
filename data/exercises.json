@@ -1,11 +1,10 @@
-
 [
   {
     "id": "chest-push-up",
     "name": "Pompki klasyczne",
     "muscleGroup": "Klatka piersiowa",
     "secondaryMuscles": ["Triceps", "Barki"],
-    "equipment": "Masa ciała",
+    "equipment": ["Masa ciała"],
     "difficulty": "Początkujący",
     "type": "Siłowe",
     "description": "Podstawowe ćwiczenie rozwijające klatkę piersiową, triceps i przednią część barków.",
@@ -21,7 +20,7 @@
     "name": "Wyciskanie hantli na podłodze",
     "muscleGroup": "Klatka piersiowa",
     "secondaryMuscles": ["Triceps", "Barki"],
-    "equipment": "Hantle",
+    "equipment": ["Hantle"],
     "difficulty": "Początkujący",
     "type": "Siłowe",
     "description": "Wyciskanie hantli z pozycji leżącej na podłodze.",
@@ -29,7 +28,7 @@
       "Połóż się na plecach z hantlami.",
       "Ustaw łokcie pod kontrolą, nie rozszerzając ich nadmiernie.",
       "Wyciskaj hantle nad klatkę piersiową.",
-      "Powoli opuszczaj hantle, aż ramiona dotkną podłogi."
+      "Powoli opuszczaj hantle, aż tył ramion lekko dotknie podłogi."
     ]
   },
   {
@@ -37,7 +36,7 @@
     "name": "Wiosłowanie hantlem",
     "muscleGroup": "Plecy",
     "secondaryMuscles": ["Biceps", "Barki"],
-    "equipment": "Hantel",
+    "equipment": ["Hantle"],
     "difficulty": "Początkujący",
     "type": "Siłowe",
     "description": "Ćwiczenie rozwijające mięśnie grzbietu i wspomagające stabilizację tułowia.",
@@ -53,7 +52,7 @@
     "name": "Wiosłowanie gumą",
     "muscleGroup": "Plecy",
     "secondaryMuscles": ["Biceps"],
-    "equipment": "Guma oporowa",
+    "equipment": ["Guma oporowa"],
     "difficulty": "Początkujący",
     "type": "Siłowe",
     "description": "Wiosłowanie z wykorzystaniem gumy oporowej.",
@@ -69,7 +68,7 @@
     "name": "Przysiad klasyczny",
     "muscleGroup": "Nogi",
     "secondaryMuscles": ["Pośladki", "Brzuch"],
-    "equipment": "Masa ciała",
+    "equipment": ["Masa ciała"],
     "difficulty": "Początkujący",
     "type": "Siłowe",
     "description": "Podstawowy ruch rozwijający siłę nóg i pośladków.",
@@ -85,7 +84,7 @@
     "name": "Goblet squat",
     "muscleGroup": "Nogi",
     "secondaryMuscles": ["Pośladki", "Brzuch"],
-    "equipment": "Kettlebell lub hantel",
+    "equipment": ["Kettlebell", "Hantle"],
     "difficulty": "Początkujący",
     "type": "Siłowe",
     "description": "Przysiad z ciężarem trzymanym przed klatką piersiową.",
@@ -101,7 +100,7 @@
     "name": "Wykroki",
     "muscleGroup": "Nogi",
     "secondaryMuscles": ["Pośladki"],
-    "equipment": "Masa ciała lub hantle",
+    "equipment": ["Masa ciała", "Hantle"],
     "difficulty": "Średnio zaawansowany",
     "type": "Siłowe",
     "description": "Ćwiczenie jednostronne rozwijające nogi i stabilizację.",
@@ -117,14 +116,14 @@
     "name": "Most biodrowy",
     "muscleGroup": "Pośladki",
     "secondaryMuscles": ["Dwugłowe uda", "Brzuch"],
-    "equipment": "Masa ciała",
+    "equipment": ["Masa ciała"],
     "difficulty": "Początkujący",
     "type": "Siłowe",
     "description": "Ćwiczenie wzmacniające pośladki i tylną część bioder.",
     "instructions": [
       "Połóż się na plecach i zegnij kolana.",
       "Ustaw stopy na podłodze.",
-     "Unieś biodra.",
+      "Unieś biodra.",
       "Napnij pośladki i powoli opuść biodra."
     ]
   },
@@ -133,7 +132,7 @@
     "name": "Unoszenie hantli bokiem",
     "muscleGroup": "Barki",
     "secondaryMuscles": [],
-    "equipment": "Hantle",
+    "equipment": ["Hantle"],
     "difficulty": "Początkujący",
     "type": "Siłowe",
     "description": "Ćwiczenie angażujące głównie boczną część mięśni naramiennych.",
@@ -149,7 +148,7 @@
     "name": "Wyciskanie hantli nad głowę",
     "muscleGroup": "Barki",
     "secondaryMuscles": ["Triceps", "Brzuch"],
-    "equipment": "Hantle",
+    "equipment": ["Hantle"],
     "difficulty": "Średnio zaawansowany",
     "type": "Siłowe",
     "description": "Ćwiczenie rozwijające barki i mięśnie wspomagające.",
@@ -165,7 +164,7 @@
     "name": "Uginanie ramion z hantlami",
     "muscleGroup": "Biceps",
     "secondaryMuscles": ["Przedramiona"],
-    "equipment": "Hantle",
+    "equipment": ["Hantle"],
     "difficulty": "Początkujący",
     "type": "Siłowe",
     "description": "Ćwiczenie rozwijające mięśnie zginające łokieć.",
@@ -181,7 +180,7 @@
     "name": "Prostowanie ramion nad głową",
     "muscleGroup": "Triceps",
     "secondaryMuscles": [],
-    "equipment": "Hantel",
+    "equipment": ["Hantle"],
     "difficulty": "Początkujący",
     "type": "Siłowe",
     "description": "Ćwiczenie rozwijające triceps z wykorzystaniem hantla.",
@@ -197,7 +196,7 @@
     "name": "Plank",
     "muscleGroup": "Brzuch",
     "secondaryMuscles": ["Barki", "Pośladki"],
-    "equipment": "Masa ciała",
+    "equipment": ["Masa ciała"],
     "difficulty": "Początkujący",
     "type": "Stabilizacja",
     "description": "Ćwiczenie izometryczne rozwijające stabilizację tułowia.",
@@ -212,8 +211,8 @@
     "id": "core-dead-bug",
     "name": "Dead bug",
     "muscleGroup": "Brzuch",
-    "secondaryMuscles": ["Stabilizacja tułowia"],
-    "equipment": "Masa ciała",
+    "secondaryMuscles": ["Zginacze bioder"],
+    "equipment": ["Masa ciała"],
     "difficulty": "Początkujący",
     "type": "Stabilizacja",
     "description": "Ćwiczenie rozwijające kontrolę i stabilizację tułowia.",
@@ -229,13 +228,13 @@
     "name": "Kettlebell swing",
     "muscleGroup": "Pośladki",
     "secondaryMuscles": ["Dwugłowe uda", "Brzuch", "Plecy"],
-    "equipment": "Kettlebell",
+    "equipment": ["Kettlebell"],
     "difficulty": "Średnio zaawansowany",
     "type": "Dynamiczne",
     "description": "Dynamiczne ćwiczenie wykorzystujące ruch bioder i pracę tylnej taśmy mięśniowej.",
     "instructions": [
       "Ustaw kettlebell przed sobą.",
-      "Wykonaj ruch zawiasowy bioder.",
+      "Wykonaj ruch zawiasowy bioder, utrzymując plecy w neutralnej pozycji.",
       "Dynamicznie wyprostuj biodra.",
       "Pozwól kettlebellowi swobodnie przemieścić się do wysokości wynikającej z ruchu.",
       "Kontroluj kolejne powtórzenie."
@@ -246,7 +245,7 @@
     "name": "Mountain climbers",
     "muscleGroup": "Brzuch",
     "secondaryMuscles": ["Barki", "Nogi"],
-    "equipment": "Masa ciała",
+    "equipment": ["Masa ciała"],
     "difficulty": "Średnio zaawansowany",
     "type": "Dynamiczne",
     "description": "Dynamiczne ćwiczenie angażujące tułów i mięśnie nóg.",
@@ -262,7 +261,7 @@
     "name": "Martwy ciąg rumuński z hantlami",
     "muscleGroup": "Nogi",
     "secondaryMuscles": ["Pośladki", "Plecy"],
-    "equipment": "Hantle",
+    "equipment": ["Hantle"],
     "difficulty": "Średnio zaawansowany",
     "type": "Siłowe",
     "description": "Ćwiczenie rozwijające tylną część ud i pośladki poprzez ruch zawiasowy bioder.",
@@ -272,6 +271,71 @@
       "Przesuń biodra do tyłu, opuszczając hantle wzdłuż nóg.",
       "Utrzymuj plecy w neutralnej pozycji.",
       "Wróć do pozycji stojącej."
+    ]
+  },
+  {
+    "id": "chest-knee-push-up",
+    "name": "Pompki na kolanach",
+    "muscleGroup": "Klatka piersiowa",
+    "secondaryMuscles": ["Triceps", "Barki"],
+    "equipment": ["Masa ciała"],
+    "difficulty": "Początkujący",
+    "type": "Siłowe",
+    "description": "Łatwiejsza wersja pompek, dobra na początek nauki ruchu.",
+    "instructions": [
+      "Przyjmij podpór przodem i oprzyj kolana na podłodze.",
+      "Ustaw dłonie nieco szerzej niż barki.",
+      "Utrzymuj linię od głowy do kolan.",
+      "Zegnij łokcie i opuść klatkę piersiową.",
+      "Wypchnij ciało do pozycji wyjściowej."
+    ]
+  },
+  {
+    "id": "core-bird-dog",
+    "name": "Bird dog",
+    "muscleGroup": "Brzuch",
+    "secondaryMuscles": ["Pośladki", "Plecy"],
+    "equipment": ["Masa ciała"],
+    "difficulty": "Początkujący",
+    "type": "Stabilizacja",
+    "description": "Ćwiczenie uczące stabilizacji tułowia i kontroli ruchu kończyn.",
+    "instructions": [
+      "Przyjmij pozycję na czworakach.",
+      "Napnij brzuch i utrzymuj plecy w neutralnej pozycji.",
+      "Wyprostuj jednocześnie przeciwną rękę i nogę.",
+      "Wróć powoli do pozycji wyjściowej i zmień stronę."
+    ]
+  },
+  {
+    "id": "back-superman",
+    "name": "Superman",
+    "muscleGroup": "Plecy",
+    "secondaryMuscles": ["Pośladki", "Barki"],
+    "equipment": ["Masa ciała"],
+    "difficulty": "Początkujący",
+    "type": "Siłowe",
+    "description": "Proste ćwiczenie wzmacniające prostowniki grzbietu i tylną część ciała.",
+    "instructions": [
+      "Połóż się na brzuchu z wyprostowanymi rękami.",
+      "Napnij pośladki i unieś ręce oraz nogi kilka centymetrów nad podłogę.",
+      "Patrz w podłogę i nie odchylaj nadmiernie szyi.",
+      "Zatrzymaj ruch na chwilę i powoli opuść ciało."
+    ]
+  },
+  {
+    "id": "legs-calf-raise",
+    "name": "Wspięcia na palce",
+    "muscleGroup": "Nogi",
+    "secondaryMuscles": [],
+    "equipment": ["Masa ciała"],
+    "difficulty": "Początkujący",
+    "type": "Siłowe",
+    "description": "Proste ćwiczenie wzmacniające mięśnie łydek.",
+    "instructions": [
+      "Stań prosto, stopy ustaw na szerokość bioder. Możesz przytrzymać się ściany.",
+      "Unieś pięty, wspinając się na palce.",
+      "Zatrzymaj ruch na chwilę w górnej pozycji.",
+      "Powoli opuść pięty."
     ]
   }
 ]
