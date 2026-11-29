@@ -773,3 +773,127 @@ if (savedWorkoutsList) {
         if (startButton) startSavedWorkout(startButton.dataset.id);
     });
 }
+
+
+// ---------- ACTIVE WORKOUT: REST TIMER + DEMO PLAN ----------
+let activeRestSeconds = 60;
+let restTimerRemaining = 0;
+let restTimerInterval = null;
+let restTimerPaused = false;
+
+function formatRestTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+function stopRestTimer() {
+    if (restTimerInterval) clearInterval(restTimerInterval);
+    restTimerInterval = null;
+}
+function startRestTimer(seconds = activeRestSeconds) {
+    stopRestTimer();
+    restTimerRemaining = seconds;
+    restTimerPaused = false;
+    updateRestTimerDisplay();
+    restTimerInterval = setInterval(() => {
+        if (restTimerPaused) return;
+        restTimerRemaining = Math.max(0, restTimerRemaining - 1);
+        updateRestTimerDisplay();
+        if (restTimerRemaining <= 0) {
+            stopRestTimer();
+            showToast("Przerwa zakończona — czas na kolejną serię!", "success");
+        }
+    }, 1000);
+}
+function updateRestTimerDisplay() {
+    const display = document.getElementById("rest-timer-display");
+    if (display) display.textContent = formatRestTime(restTimerRemaining);
+    const pauseBtn = document.getElementById("rest-timer-pause");
+    if (pauseBtn) pauseBtn.textContent = restTimerPaused ? "Wznów" : "Pauza";
+}
+function toggleRestTimerPause() {
+    if (!restTimerInterval && restTimerRemaining > 0) {
+        startRestTimer(restTimerRemaining);
+        return;
+    }
+    restTimerPaused = !restTimerPaused;
+    updateRestTimerDisplay();
+}
+function skipRestTimer() {
+    stopRestTimer();
+    restTimerRemaining = 0;
+    restTimerPaused = false;
+    updateRestTimerDisplay();
+}
+function attachRestTimerControls() {
+    const pauseBtn = document.getElementById("rest-timer-pause");
+    const skipBtn = document.getElementById("rest-timer-skip");
+    const durationSelect = document.getElementById("rest-timer-duration");
+    if (pauseBtn) pauseBtn.addEventListener("click", toggleRestTimerPause);
+    if (skipBtn) skipBtn.addEventListener("click", skipRestTimer);
+    if (durationSelect) durationSelect.addEventListener("change", () => {
+        activeRestSeconds = Number(durationSelect.value) || 60;
+        startRestTimer(activeRestSeconds);
+    });
+}
+
+const originalRenderActiveWorkoutScreen = renderActiveWorkoutScreen;
+renderActiveWorkoutScreen = function() {
+    originalRenderActiveWorkoutScreen();
+    const screen = document.getElementById("active-workout-screen");
+    if (!screen || !activeWorkoutPlan) return;
+    if (!screen.querySelector(".active-rest-timer")) {
+        const timer = document.createElement("section");
+        timer.className = "active-rest-timer";
+        timer.innerHTML = `
+            <h3>Timer przerwy</h3>
+            <strong id="rest-timer-display">${formatRestTime(restTimerRemaining)}</strong>
+            <div class="rest-timer-controls">
+                <label for="rest-timer-duration">Długość przerwy</label>
+                <select id="rest-timer-duration">
+                    <option value="30">30 sekund</option>
+                    <option value="60" selected>60 sekund</option>
+                    <option value="90">90 sekund</option>
+                    <option value="120">2 minuty</option>
+                </select>
+                <button type="button" id="rest-timer-pause">Pauza</button>
+                <button type="button" id="rest-timer-skip">Pomiń przerwę</button>
+            </div>`;
+        screen.querySelector(".active-workout-progress").after(timer);
+        attachRestTimerControls();
+    }
+    updateRestTimerDisplay();
+    screen.querySelectorAll('input[type="checkbox"][data-exercise]').forEach((input) => {
+        input.addEventListener("change", () => {
+            if (input.checked) startRestTimer(activeRestSeconds);
+        });
+    });
+};
+
+const demoPlanItems = [
+    { id: "legs-squat", name: "Przysiad klasyczny", sets: 2, reps: 10, weight: 0 },
+    { id: "chest-knee-push-up", name: "Pompki na kolanach", sets: 2, reps: 8, weight: 0 },
+    { id: "back-band-row", name: "Wiosłowanie gumą", sets: 2, reps: 10, weight: 0 },
+    { id: "legs-glute-bridge", name: "Most biodrowy", sets: 2, reps: 12, weight: 0 },
+    { id: "core-dead-bug", name: "Dead bug", sets: 2, reps: 8, weight: 0 }
+];
+function loadDemoPlanIntoBuilder() {
+    if (workoutItems.length && !confirm("Wczytanie planu demo zastąpi obecny zestaw w kreatorze. Kontynuować?")) return;
+    workoutItems = demoPlanItems.map(item => ({ ...item }));
+    if (workoutName) workoutName.value = "Plan demonstracyjny — trening całego ciała";
+    renderWorkout();
+    saveWorkoutDraft();
+    showToast("Wczytano plan demonstracyjny. Możesz go przetestować lub zmienić.", "success");
+}
+function addDemoPlanButton() {
+    const header = document.querySelector(".workout-builder-header");
+    if (!header || document.getElementById("load-demo-plan-btn")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "load-demo-plan-btn";
+    button.className = "load-demo-plan-btn";
+    button.textContent = "Wypróbuj plan demonstracyjny";
+    button.addEventListener("click", loadDemoPlanIntoBuilder);
+    header.appendChild(button);
+}
+addDemoPlanButton();
