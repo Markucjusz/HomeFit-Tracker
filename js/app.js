@@ -6,6 +6,7 @@
 
 const DRAFT_KEY = "homefit-workout-draft";
 const SAVED_WORKOUTS_KEY = "homefit-saved-workouts";
+const WORKOUT_HISTORY_KEY = "homefit-workout-history";
 const EXERCISES_URL = "data/exercises.json";
 const DEFAULT_SECTION = "dashboard";
 
@@ -28,6 +29,7 @@ const PARAMS = {
 let exercises = [];
 let workoutItems = [];
 let savedWorkouts = [];
+let workoutHistory = [];
 
 // ---------- DOM ----------
 
@@ -36,6 +38,8 @@ const sections = document.querySelectorAll(".content-section");
 const pageTitle = document.getElementById("page-title");
 
 const statExercises = document.getElementById("stat-exercises");
+const statWorkouts = document.getElementById("stat-workouts");
+const statWeek = document.getElementById("stat-week");
 
 const exerciseList = document.getElementById("exercise-list");
 const exerciseCount = document.getElementById("exercise-count");
@@ -733,7 +737,31 @@ function renderActiveWorkoutScreen() {
         });
     });
     document.getElementById("active-workout-exit").addEventListener("click", closeActiveWorkout);
-    document.getElementById("active-workout-finish").addEventListener("click", closeActiveWorkout);
+    document.getElementById("active-workout-finish").addEventListener("click", finishActiveWorkout);
+}
+
+function finishActiveWorkout() {
+    if (!activeWorkoutPlan) return;
+    const totalSets = activeWorkoutPlan.items.reduce((sum, item) => sum + item.sets, 0);
+    const completedSets = Object.values(activeWorkoutChecks).reduce((sum, list) => sum + list.length, 0);
+    if (completedSets === 0 && !confirm("Nie odznaczono żadnej serii. Zapisać trening mimo to?")) return;
+    const record = {
+        id: makePlanId(),
+        name: activeWorkoutPlan.name,
+        date: new Date().toISOString(),
+        completedSets,
+        totalSets,
+        items: activeWorkoutPlan.items.map((item, index) => ({
+            name: item.name, sets: item.sets, reps: item.reps, weight: item.weight,
+            completed: (activeWorkoutChecks[String(index)] || []).length
+        }))
+    };
+    workoutHistory.unshift(record);
+    persistWorkoutHistory();
+    renderWorkoutHistory();
+    updateWorkoutHistoryStats();
+    showToast("Trening zapisany w historii! 💪", "success");
+    closeActiveWorkout();
 }
 
 function closeActiveWorkout() {
@@ -775,7 +803,50 @@ if (savedWorkoutsList) {
 }
 
 
-// ---------- ACTIVE WORKOUT: REST TIMER + DEMO PLAN ----------
+
+// ---------- WORKOUT HISTORY ----------
+function loadWorkoutHistory() {
+    try {
+        const data = JSON.parse(localStorage.getItem(WORKOUT_HISTORY_KEY) || "[]");
+        workoutHistory = Array.isArray(data) ? data.filter(item => item && item.date && item.name) : [];
+    } catch (error) { workoutHistory = []; }
+}
+function persistWorkoutHistory() {
+    try { localStorage.setItem(WORKOUT_HISTORY_KEY, JSON.stringify(workoutHistory)); }
+    catch (error) { showToast("Nie udało się zapisać historii treningów.", "error"); }
+}
+function updateWorkoutHistoryStats() {
+    if (statWorkouts) statWorkouts.textContent = String(workoutHistory.length);
+    if (statWeek) {
+        const now = new Date();
+        const start = new Date(now);
+        const day = (now.getDay() + 6) % 7;
+        start.setDate(now.getDate() - day);
+        start.setHours(0,0,0,0);
+        statWeek.textContent = String(workoutHistory.filter(item => new Date(item.date) >= start && new Date(item.date) <= now).length);
+    }
+}
+function renderWorkoutHistory() {
+    const section = document.getElementById("progress");
+    if (!section) return;
+    let historyContainer = document.getElementById("workout-history-list");
+    if (!historyContainer) {
+        section.innerHTML = `<div class="section-heading"><h2>Historia treningów</h2><p>Twoje ukończone sesje zapisane na tym urządzeniu.</p></div><div id="workout-history-list"></div>`;
+        historyContainer = document.getElementById("workout-history-list");
+    }
+    if (!workoutHistory.length) {
+        historyContainer.innerHTML = '<div class="placeholder-card"><h2>Brak ukończonych treningów</h2><p>Gdy zakończysz pierwszy trening w trybie aktywnym, pojawi się tutaj.</p></div>';
+        return;
+    }
+    historyContainer.innerHTML = workoutHistory.map(item => {
+        const date = new Date(item.date);
+        const dateText = date.toLocaleString("pl-PL", {dateStyle:"medium", timeStyle:"short"});
+        const rows = Array.isArray(item.items) ? item.items.map(ex => `<li>${escapeHTML(ex.name)} — ${ex.completed}/${ex.sets} serii</li>`).join("") : "";
+        return `<article class="history-card"><div class="history-card-header"><h3>${escapeHTML(item.name)}</h3><span>${escapeHTML(dateText)}</span></div><p><strong>${item.completedSets} / ${item.totalSets} serii</strong></p><details><summary>Szczegóły ćwiczeń</summary><ul>${rows}</ul></details></article>`;
+    }).join("");
+}
+loadWorkoutHistory();
+\n// ---------- ACTIVE WORKOUT: REST TIMER + DEMO PLAN ----------
 let activeRestSeconds = 60;
 let restTimerRemaining = 0;
 let restTimerInterval = null;
@@ -896,4 +967,4 @@ function addDemoPlanButton() {
     button.addEventListener("click", loadDemoPlanIntoBuilder);
     header.appendChild(button);
 }
-addDemoPlanButton();
+addDemoPlanButton();\nrenderWorkoutHistory();\nupdateWorkoutHistoryStats();
