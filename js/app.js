@@ -664,3 +664,112 @@ createToast();
 showSection(sectionFromHash());
 initializeLocalData();
 loadExercises();
+
+
+// ---------- ACTIVE WORKOUT: INITIAL SESSION VIEW ----------
+let activeWorkoutPlan = null;
+let activeWorkoutChecks = {};
+
+function startSavedWorkout(id) {
+    const plan = savedWorkouts.find((item) => item.id === String(id));
+    if (!plan || !plan.items.length) {
+        showToast("Ten plan nie zawiera ćwiczeń.", "error");
+        return;
+    }
+    activeWorkoutPlan = { name: plan.name, items: plan.items.map((item) => ({ ...item })) };
+    activeWorkoutChecks = {};
+    renderActiveWorkoutScreen();
+}
+
+function renderActiveWorkoutScreen() {
+    let screen = document.getElementById("active-workout-screen");
+    if (!screen) {
+        screen = document.createElement("section");
+        screen.id = "active-workout-screen";
+        screen.className = "active-workout-screen";
+        screen.setAttribute("aria-modal", "true");
+        screen.setAttribute("role", "dialog");
+        screen.setAttribute("aria-labelledby", "active-workout-title");
+        document.body.appendChild(screen);
+    }
+    if (!activeWorkoutPlan) return;
+    const exerciseCards = activeWorkoutPlan.items.map((item, index) => {
+        const completed = activeWorkoutChecks[String(index)] || [];
+        const setRows = Array.from({ length: item.sets }, (_, setIndex) => {
+            const checked = completed.includes(setIndex);
+            return `<label class="active-set-row">
+                <input type="checkbox" data-exercise="${index}" data-set="${setIndex}" ${checked ? "checked" : ""}>
+                <span>Seria ${setIndex + 1}</span><span>${item.reps} powt.</span>
+                <span>${item.weight > 0 ? escapeHTML(item.weight) + " kg" : "Bez dodatkowego ciężaru"}</span>
+            </label>`;
+        }).join("");
+        return `<article class="active-exercise-card">
+            <h3>${index + 1}. ${escapeHTML(item.name)}</h3>
+            <p class="active-exercise-meta">${item.sets} serii · ${item.reps} powtórzeń · ${item.weight > 0 ? escapeHTML(item.weight) + " kg" : "bez dodatkowego ciężaru"}</p>
+            <div class="active-sets-list">${setRows}</div>
+        </article>`;
+    }).join("");
+    const allSets = activeWorkoutPlan.items.reduce((sum, item) => sum + item.sets, 0);
+    const completedSets = Object.values(activeWorkoutChecks).reduce((sum, list) => sum + list.length, 0);
+    screen.innerHTML = `<div class="active-workout-panel">
+        <header class="active-workout-header">
+            <div><p class="eyebrow">TRYB TRENINGU</p><h2 id="active-workout-title">${escapeHTML(activeWorkoutPlan.name)}</h2></div>
+            <button type="button" class="active-workout-exit" id="active-workout-exit">Zamknij</button>
+        </header>
+        <div class="active-workout-progress"><strong>${completedSets} / ${allSets} serii</strong><span>Odznaczaj serie po ich wykonaniu.</span></div>
+        <div class="active-workout-exercises">${exerciseCards}</div>
+        <button type="button" class="btn-primary active-workout-finish" id="active-workout-finish">Zakończ tryb treningu</button>
+    </div>`;
+    screen.classList.add("visible");
+    screen.querySelectorAll('input[type="checkbox"][data-exercise]').forEach((input) => {
+        input.addEventListener("change", () => {
+            const exerciseIndex = input.dataset.exercise;
+            const setIndex = Number(input.dataset.set);
+            const current = activeWorkoutChecks[exerciseIndex] || [];
+            activeWorkoutChecks[exerciseIndex] = input.checked
+                ? [...current.filter((value) => value !== setIndex), setIndex]
+                : current.filter((value) => value !== setIndex);
+            renderActiveWorkoutScreen();
+        });
+    });
+    document.getElementById("active-workout-exit").addEventListener("click", closeActiveWorkout);
+    document.getElementById("active-workout-finish").addEventListener("click", closeActiveWorkout);
+}
+
+function closeActiveWorkout() {
+    const screen = document.getElementById("active-workout-screen");
+    if (screen) screen.classList.remove("visible");
+    activeWorkoutPlan = null;
+    activeWorkoutChecks = {};
+}
+
+function renderSavedWorkoutsWithStart() {
+    if (!savedWorkoutsList) return;
+    if (savedWorkouts.length === 0) {
+        savedWorkoutsList.innerHTML = `<p class="empty-message">Nie masz jeszcze zapisanych planów.</p>`;
+        return;
+    }
+    savedWorkoutsList.innerHTML = savedWorkouts.map((plan) => `
+        <article class="saved-workout-card" data-id="${escapeHTML(plan.id)}">
+            <div class="saved-workout-info">
+                <h4>${escapeHTML(plan.name)}</h4>
+                <p>${plan.items.length} ${exerciseWord(plan.items.length)}</p>
+            </div>
+            <div class="saved-workout-actions">
+                <button type="button" class="start-saved-workout btn-primary" data-id="${escapeHTML(plan.id)}">Rozpocznij</button>
+                <button type="button" class="load-saved-workout" data-id="${escapeHTML(plan.id)}">Wczytaj</button>
+                <button type="button" class="delete-saved-workout" data-id="${escapeHTML(plan.id)}">Usuń</button>
+            </div>
+        </article>
+    `).join("");
+}
+
+renderSavedWorkouts = renderSavedWorkoutsWithStart;
+renderSavedWorkoutsWithStart();
+
+if (savedWorkoutsList) {
+    savedWorkoutsList.addEventListener("click", (event) => {
+        const startButton = event.target.closest(".start-saved-workout");
+        if (startButton) startSavedWorkout(startButton.dataset.id);
+    });
+}
