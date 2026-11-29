@@ -1205,3 +1205,11 @@ a {
 .rest-timer-controls button, .rest-timer-controls select { padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); color:var(--text); }
 .load-demo-plan-btn { margin-top:12px; padding:12px 16px; border:1px solid var(--border-hover); border-radius:var(--radius-sm); background:var(--accent-dark); color:var(--text); font-weight:600; }
 @media (max-width:700px) { .rest-timer-controls { flex-direction:column; align-items:stretch; } .rest-timer-controls button, .rest-timer-controls select { width:100%; } }
+
+/* ---------- WORKOUT HISTORY ---------- */
+.history-card { margin-bottom:14px; padding:20px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); }
+.history-card-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:12px; }
+.history-card-header span { color:var(--muted); font-size:13px; }
+.history-card details { margin-top:12px; }
+.history-card summary { cursor:pointer; color:var(--accent); }
+.history-card ul { margin:12px 0 0; padding-left:22px; color:var(--muted); }
