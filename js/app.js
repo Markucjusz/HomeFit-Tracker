@@ -846,7 +846,8 @@ function renderWorkoutHistory() {
     }).join("");
 }
 loadWorkoutHistory();
-\n// ---------- ACTIVE WORKOUT: REST TIMER + DEMO PLAN ----------
+
+// ---------- ACTIVE WORKOUT: REST TIMER + DEMO PLAN ----------
 let activeRestSeconds = 60;
 let restTimerRemaining = 0;
 let restTimerInterval = null;
@@ -967,4 +968,6 @@ function addDemoPlanButton() {
     button.addEventListener("click", loadDemoPlanIntoBuilder);
     header.appendChild(button);
 }
-addDemoPlanButton();\nrenderWorkoutHistory();\nupdateWorkoutHistoryStats();
+addDemoPlanButton();
+renderWorkoutHistory();
+updateWorkoutHistoryStats();
