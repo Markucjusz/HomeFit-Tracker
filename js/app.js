@@ -765,6 +765,12 @@ function finishActiveWorkout() {
 }
 
 function closeActiveWorkout() {
+    // Zatrzymaj licznik przerwy także wtedy, gdy użytkownik zamknie trening przed końcem.
+    stopRestTimer();
+    restTimerRemaining = 0;
+    restTimerPaused = false;
+    updateRestTimerDisplay();
+
     const screen = document.getElementById("active-workout-screen");
     if (screen) screen.classList.remove("visible");
     activeWorkoutPlan = null;
