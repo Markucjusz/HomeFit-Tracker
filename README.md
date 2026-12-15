@@ -71,3 +71,7 @@ Dane nie są synchronizowane między urządzeniami ani wysyłane na serwer.
 Autor
 
 Markucjusz
+
+## Portfolio autora
+
+Więcej aplikacji i projektów: [Project Lab — portfolio projektów](https://markucjusz.github.io/Project-Hub/).
