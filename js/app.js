@@ -528,15 +528,18 @@ function backupRawStorage(key, raw) {
 function loadSavedWorkouts() {
     const result = readStoredArray(SAVED_WORKOUTS_KEY, "zapisane plany");
     const normalized = result.records.map(normalizePlan).filter(Boolean);
-    savedWorkoutsStorageWritable = result.writable && normalized.length === result.records.length;
+    const hasUnrecognizedRecords = normalized.length !== result.records.length;
+    const needsMigration = !hasUnrecognizedRecords && JSON.stringify(normalized) !== JSON.stringify(result.records);
+    const backupOk = needsMigration ? backupRawStorage(SAVED_WORKOUTS_KEY, result.raw) : true;
+    savedWorkoutsStorageWritable = result.writable && !hasUnrecognizedRecords && backupOk;
 
-    if (normalized.length !== result.records.length) {
-        const backupOk = backupRawStorage(SAVED_WORKOUTS_KEY, result.raw);
+    if (hasUnrecognizedRecords) {
+        backupRawStorage(SAVED_WORKOUTS_KEY, result.raw);
         savedWorkoutsStorageWritable = false;
         console.warn("Część zapisanych planów ma nieobsługiwany format. Oryginalne dane zachowano w kopii.", { backupOk });
         showToast("Niektóre plany wymagają sprawdzenia. Oryginalne dane zostały zabezpieczone; zapis zmian jest tymczasowo zablokowany.", "error");
-    } else if (!result.writable) {
-        showToast("Nie udało się odczytać zapisanych planów. Dane zabezpieczono; zapis jest zablokowany.", "error");
+    } else if (!result.writable || !backupOk) {
+        showToast("Nie udało się bezpiecznie przygotować zapisanych planów. Zapis jest zablokowany.", "error");
     }
 
     savedWorkouts = normalized;
@@ -897,15 +900,18 @@ function normalizeHistoryRecord(record) {
 function loadWorkoutHistory() {
     const result = readStoredArray(WORKOUT_HISTORY_KEY, "historia treningów");
     const normalized = result.records.map(normalizeHistoryRecord).filter(Boolean);
-    workoutHistoryStorageWritable = result.writable && normalized.length === result.records.length;
+    const hasUnrecognizedRecords = normalized.length !== result.records.length;
+    const needsMigration = !hasUnrecognizedRecords && JSON.stringify(normalized) !== JSON.stringify(result.records);
+    const backupOk = needsMigration ? backupRawStorage(WORKOUT_HISTORY_KEY, result.raw) : true;
+    workoutHistoryStorageWritable = result.writable && !hasUnrecognizedRecords && backupOk;
 
-    if (normalized.length !== result.records.length) {
-        const backupOk = backupRawStorage(WORKOUT_HISTORY_KEY, result.raw);
+    if (hasUnrecognizedRecords) {
+        backupRawStorage(WORKOUT_HISTORY_KEY, result.raw);
         workoutHistoryStorageWritable = false;
         console.warn("Część wpisów historii ma nieobsługiwany format. Oryginalne dane zachowano w kopii.", { backupOk });
         showToast("Część historii wymaga sprawdzenia. Oryginalne dane zabezpieczono; zapis historii jest tymczasowo zablokowany.", "error");
-    } else if (!result.writable) {
-        showToast("Nie udało się odczytać historii. Dane zabezpieczono; zapis historii jest zablokowany.", "error");
+    } else if (!result.writable || !backupOk) {
+        showToast("Nie udało się bezpiecznie przygotować historii. Zapis jest zablokowany.", "error");
     }
 
     workoutHistory = normalized;
