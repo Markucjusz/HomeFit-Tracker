@@ -6,6 +6,9 @@
   <title>HomeFit Tracker</title>
   <meta name="description" content="Personalny tracker treningów domowych i postępów fitness.">
   <meta name="theme-color" content="#1e2327">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
@@ -50,7 +53,8 @@
 
       <div class="sidebar-footer">
         <span>HomeFit Tracker</span>
-        <small>Wersja 0.2</small>
+        <small>Wersja 0.3</small>
+        <a href="https://markucjusz.github.io/Project-Hub/" target="_blank" rel="noopener noreferrer">Project Lab — portfolio ↗</a>
       </div>
     </aside>
 
@@ -65,7 +69,9 @@
 
         <div class="topbar-label">
           <span class="status-dot" aria-hidden="true"></span>
-          <span>Wersja testowa</span>
+          <span>Wersja 0.3</span>
+          <span id="network-status" class="network-status" role="status" aria-live="polite">Sprawdzanie połączenia…</span>
+          <button id="install-app-btn" class="install-app-btn" type="button" hidden>Zainstaluj aplikację</button>
         </div>
       </header>
 
@@ -271,5 +277,6 @@
   </div>
 
   <script src="js/app.js" defer></script>
+  <script src="js/pwa.js" defer></script>
 </body>
 </html>
