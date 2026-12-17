@@ -90,3 +90,11 @@ Dane treningowe nadal są przechowywane lokalnie w przeglądarce (Local Storage)
 ## Portfolio autora
 
 Więcej aplikacji i projektów: [Project Lab — portfolio projektów](https://markucjusz.github.io/Project-Hub/).
+
+
+## Bezpieczeństwo danych przy aktualizacjach
+
+- Przed migracją formatu planów lub historii aplikacja tworzy pierwszą kopię surowych danych w Local Storage (klucze z końcówką `-backup-v1`).
+- Jeśli rekord ma nierozpoznany format albo kolekcji nie można odczytać, aplikacja nie zapisuje pustej tablicy w miejsce oryginalnych danych.
+- Zapis danej kolekcji jest blokowany do czasu poprawnego odczytu i zabezpieczenia danych, aby nowa wersja nie nadpisała ich niekompletną zawartością.
+- Dane pozostają lokalne dla konkretnej przeglądarki i jej profilu; nie są automatycznie synchronizowane między urządzeniami.
