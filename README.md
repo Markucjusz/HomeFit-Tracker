@@ -98,3 +98,14 @@ Więcej aplikacji i projektów: [Project Lab — portfolio projektów](https://m
 - Jeśli rekord ma nierozpoznany format albo kolekcji nie można odczytać, aplikacja nie zapisuje pustej tablicy w miejsce oryginalnych danych.
 - Zapis danej kolekcji jest blokowany do czasu poprawnego odczytu i zabezpieczenia danych, aby nowa wersja nie nadpisała ich niekompletną zawartością.
 - Dane pozostają lokalne dla konkretnej przeglądarki i jej profilu; nie są automatycznie synchronizowane między urządzeniami.
+
+
+## Testy bezpieczeństwa danych
+
+Testy regresyjne modułu Local Storage uruchomisz poleceniem:
+
+```bash
+npm test
+```
+
+GitHub Actions uruchamia je przy zmianach w pull requeście oraz pushu do głównej i roboczej gałęzi.
