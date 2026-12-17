@@ -1,8 +1,9 @@
-const CACHE_VERSION = "homefit-shell-v1";
+const CACHE_VERSION = "homefit-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./css/style.css",
+  "./js/storage.js",
   "./js/app.js",
   "./js/pwa.js",
   "./data/exercises.json",
