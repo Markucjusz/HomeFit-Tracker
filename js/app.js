@@ -212,10 +212,13 @@ function normalizePlan(plan) {
 
     const hasId = plan.id != null && String(plan.id).trim() !== "";
 
+    const items = plan.items.map(normalizeWorkoutItem).filter(Boolean);
+    if (items.length !== plan.items.length) return null;
+
     return {
         id: hasId ? String(plan.id) : makePlanId(),
         name: asText(plan.name).trim() || "Plan bez nazwy",
-        items: plan.items.map(normalizeWorkoutItem).filter(Boolean)
+        items
     };
 }
 
@@ -871,7 +874,10 @@ function normalizeHistoryRecord(record) {
     if (!record || typeof record !== "object" || !record.date || !record.name) return null;
     const date = new Date(record.date);
     if (!Number.isFinite(date.getTime())) return null;
-    const items = (Array.isArray(record.items) ? record.items : []).filter(item => item && typeof item === "object").map(item => {
+    if (record.items != null && !Array.isArray(record.items)) return null;
+    const rawItems = Array.isArray(record.items) ? record.items : [];
+    if (rawItems.some(item => !item || typeof item !== "object")) return null;
+    const items = rawItems.map(item => {
         const sets = Math.max(0, Math.floor(Number(item.sets) || 0));
         const reps = Math.max(0, Math.floor(Number(item.reps) || 0));
         const weight = Math.max(0, Number(item.weight) || 0);
