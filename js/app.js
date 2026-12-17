@@ -921,12 +921,14 @@ function persistWorkoutHistory() {
     }
 
     try {
-        return homeFitStorage.saveCollectionSafely({
+        const saved = homeFitStorage.saveCollectionSafely({
             storage: localStorage,
             key: WORKOUT_HISTORY_KEY,
             records: workoutHistory,
             writable: workoutHistoryStorageWritable
         });
+        if (!saved) showToast("Nie udało się zapisać historii treningów w pamięci przeglądarki.", "error");
+        return saved;
     } catch (error) {
         console.error("Nie udało się zapisać historii treningów:", error);
         showToast("Nie udało się zapisać historii treningów.", "error");
