@@ -1,0 +1,80 @@
+(function (root) {
+    "use strict";
+
+    function backupRawStorage(storage, key, raw) {
+        if (raw === null || raw === undefined) return true;
+        const backupKey = `${key}-backup-v1`;
+        try {
+            if (storage.getItem(backupKey) === null) storage.setItem(backupKey, raw);
+            return true;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function loadCollectionSafely({ storage, key, normalize, label = key }) {
+        let raw;
+        try {
+            raw = storage.getItem(key);
+        } catch (error) {
+            return { records: [], writable: false, error: "read", backupCreated: false, backupFailed: false, rejectedRecords: 0, migrated: false };
+        }
+
+        if (raw === null) {
+            return { records: [], writable: true, error: null, backupCreated: false, backupFailed: false, rejectedRecords: 0, migrated: false };
+        }
+
+        let parsed;
+        try {
+            parsed = JSON.parse(raw);
+        } catch (error) {
+            const backupCreated = backupRawStorage(storage, key, raw);
+            return { records: [], writable: false, error: "json", backupCreated, backupFailed: !backupCreated, rejectedRecords: 0, migrated: false, label };
+        }
+
+        if (!Array.isArray(parsed)) {
+            const backupCreated = backupRawStorage(storage, key, raw);
+            return { records: [], writable: false, error: "shape", backupCreated, backupFailed: !backupCreated, rejectedRecords: 0, migrated: false, label };
+        }
+
+        let records;
+        try {
+            records = parsed.map(normalize);
+        } catch (error) {
+            const backupCreated = backupRawStorage(storage, key, raw);
+            return { records: [], writable: false, error: "normalize", backupCreated, backupFailed: !backupCreated, rejectedRecords: parsed.length, migrated: false, label };
+        }
+
+        const rejectedRecords = records.filter(record => record == null).length;
+        const acceptedRecords = records.filter(record => record != null);
+        const migrated = rejectedRecords === 0 && JSON.stringify(acceptedRecords) !== JSON.stringify(parsed);
+        const needsBackup = rejectedRecords > 0 || migrated;
+        const backupCreated = needsBackup ? backupRawStorage(storage, key, raw) : false;
+        const backupFailed = needsBackup && !backupCreated;
+
+        return {
+            records: acceptedRecords,
+            writable: rejectedRecords === 0 && !backupFailed,
+            error: rejectedRecords > 0 ? "records" : null,
+            backupCreated,
+            backupFailed,
+            rejectedRecords,
+            migrated,
+            label
+        };
+    }
+
+    function saveCollectionSafely({ storage, key, records, writable = true }) {
+        if (!writable) return false;
+        try {
+            storage.setItem(key, JSON.stringify(records));
+            return true;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    const api = { backupRawStorage, loadCollectionSafely, saveCollectionSafely };
+    if (typeof module !== "undefined" && module.exports) module.exports = api;
+    root.HomeFitStorage = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
