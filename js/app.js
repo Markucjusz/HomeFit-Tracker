@@ -673,6 +673,7 @@ loadExercises();
 // ---------- ACTIVE WORKOUT: INITIAL SESSION VIEW ----------
 let activeWorkoutPlan = null;
 let activeWorkoutChecks = {};
+let activeWorkoutStartedAt = null;
 
 function startSavedWorkout(id) {
     const plan = savedWorkouts.find((item) => item.id === String(id));
@@ -682,6 +683,7 @@ function startSavedWorkout(id) {
     }
     activeWorkoutPlan = { name: plan.name, items: plan.items.map((item) => ({ ...item })) };
     activeWorkoutChecks = {};
+    activeWorkoutStartedAt = Date.now();
     renderActiveWorkoutScreen();
 }
 
@@ -745,13 +747,18 @@ function finishActiveWorkout() {
     const totalSets = activeWorkoutPlan.items.reduce((sum, item) => sum + item.sets, 0);
     const completedSets = Object.values(activeWorkoutChecks).reduce((sum, list) => sum + list.length, 0);
     if (completedSets === 0 && !confirm("Nie odznaczono żadnej serii. Zapisać trening mimo to?")) return;
+    const finishedAt = Date.now();
+    const startedAt = Number.isFinite(activeWorkoutStartedAt) ? activeWorkoutStartedAt : finishedAt;
     const record = {
         id: makePlanId(),
         name: activeWorkoutPlan.name,
-        date: new Date().toISOString(),
+        date: new Date(finishedAt).toISOString(),
+        startedAt: new Date(startedAt).toISOString(),
+        durationSeconds: Math.max(0, Math.round((finishedAt - startedAt) / 1000)),
         completedSets,
         totalSets,
         items: activeWorkoutPlan.items.map((item, index) => ({
+            id: item.id || "",
             name: item.name, sets: item.sets, reps: item.reps, weight: item.weight,
             completed: (activeWorkoutChecks[String(index)] || []).length
         }))
@@ -775,6 +782,7 @@ function closeActiveWorkout() {
     if (screen) screen.classList.remove("visible");
     activeWorkoutPlan = null;
     activeWorkoutChecks = {};
+    activeWorkoutStartedAt = null;
 }
 
 function renderSavedWorkoutsWithStart() {
@@ -811,44 +819,214 @@ if (savedWorkoutsList) {
 
 
 // ---------- WORKOUT HISTORY ----------
+function normalizeHistoryRecord(record) {
+    if (!record || typeof record !== "object" || !record.date || !record.name) return null;
+    const date = new Date(record.date);
+    if (!Number.isFinite(date.getTime())) return null;
+    const items = (Array.isArray(record.items) ? record.items : []).filter(item => item && typeof item === "object").map(item => {
+        const sets = Math.max(0, Math.floor(Number(item.sets) || 0));
+        const reps = Math.max(0, Math.floor(Number(item.reps) || 0));
+        const weight = Math.max(0, Number(item.weight) || 0);
+        const completed = Math.min(sets, Math.max(0, Math.floor(Number(item.completed) || 0)));
+        return {
+            id: typeof item.id === "string" ? item.id : "",
+            name: typeof item.name === "string" ? item.name : "Ćwiczenie",
+            sets, reps, weight, completed
+        };
+    });
+    const derivedTotal = items.reduce((sum, item) => sum + item.sets, 0);
+    const derivedCompleted = items.reduce((sum, item) => sum + item.completed, 0);
+    const duration = Number(record.durationSeconds);
+    return {
+        ...record,
+        id: typeof record.id === "string" && record.id ? record.id : makePlanId(),
+        name: String(record.name),
+        date: date.toISOString(),
+        completedSets: Math.max(0, Number.isFinite(Number(record.completedSets)) ? Number(record.completedSets) : derivedCompleted),
+        totalSets: Math.max(0, Number.isFinite(Number(record.totalSets)) ? Number(record.totalSets) : derivedTotal),
+        durationSeconds: Number.isFinite(duration) && duration >= 0 ? Math.floor(duration) : null,
+        items
+    };
+}
+
 function loadWorkoutHistory() {
     try {
         const data = JSON.parse(localStorage.getItem(WORKOUT_HISTORY_KEY) || "[]");
-        workoutHistory = Array.isArray(data) ? data.filter(item => item && item.date && item.name) : [];
-    } catch (error) { workoutHistory = []; }
-}
-function persistWorkoutHistory() {
-    try { localStorage.setItem(WORKOUT_HISTORY_KEY, JSON.stringify(workoutHistory)); }
-    catch (error) { showToast("Nie udało się zapisać historii treningów.", "error"); }
-}
-function updateWorkoutHistoryStats() {
-    if (statWorkouts) statWorkouts.textContent = String(workoutHistory.length);
-    if (statWeek) {
-        const now = new Date();
-        const start = new Date(now);
-        const day = (now.getDay() + 6) % 7;
-        start.setDate(now.getDate() - day);
-        start.setHours(0,0,0,0);
-        statWeek.textContent = String(workoutHistory.filter(item => new Date(item.date) >= start && new Date(item.date) <= now).length);
+        workoutHistory = Array.isArray(data) ? data.map(normalizeHistoryRecord).filter(Boolean) : [];
+    } catch (error) {
+        console.error("Nie udało się wczytać historii treningów:", error);
+        workoutHistory = [];
     }
 }
+
+function persistWorkoutHistory() {
+    try {
+        localStorage.setItem(WORKOUT_HISTORY_KEY, JSON.stringify(workoutHistory));
+        return true;
+    } catch (error) {
+        console.error("Nie udało się zapisać historii treningów:", error);
+        showToast("Nie udało się zapisać historii treningów.", "error");
+        return false;
+    }
+}
+
+function getWeekStart(date) {
+    const start = new Date(date);
+    const day = (start.getDay() + 6) % 7;
+    start.setDate(start.getDate() - day);
+    start.setHours(0, 0, 0, 0);
+    return start;
+}
+
+function formatDuration(seconds) {
+    if (!Number.isFinite(seconds)) return "Brak danych";
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    if (mins < 1) return `${secs} s`;
+    return secs ? `${mins} min ${secs} s` : `${mins} min`;
+}
+
+function getWorkoutVolume(record) {
+    return (record.items || []).reduce((sum, item) => sum + item.completed * item.reps * item.weight, 0);
+}
+
+function getExerciseProgressRows() {
+    const grouped = new Map();
+    workoutHistory.slice().sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(record => {
+        (record.items || []).forEach(item => {
+            const key = item.name.trim().toLocaleLowerCase("pl");
+            if (!key) return;
+            if (!grouped.has(key)) grouped.set(key, { name: item.name, sessions: [] });
+            grouped.get(key).sessions.push({
+                date: record.date,
+                completedReps: item.completed * item.reps,
+                maxWeight: item.weight,
+                volume: item.completed * item.reps * item.weight
+            });
+        });
+    });
+    return [...grouped.values()].map(group => ({
+        name: group.name,
+        sessions: group.sessions,
+        latest: group.sessions[group.sessions.length - 1],
+        previous: group.sessions.length > 1 ? group.sessions[group.sessions.length - 2] : null
+    })).sort((a, b) => new Date(b.latest.date) - new Date(a.latest.date));
+}
+
+function updateWorkoutHistoryStats() {
+    const now = new Date();
+    const weekStart = getWeekStart(now);
+    const workoutsThisWeek = workoutHistory.filter(item => {
+        const date = new Date(item.date);
+        return date >= weekStart && date <= now;
+    }).length;
+    const trackedExercises = getExerciseProgressRows().length;
+
+    if (statWorkouts) statWorkouts.textContent = String(workoutHistory.length);
+    if (statWeek) statWeek.textContent = String(workoutsThisWeek);
+    const statProgress = document.getElementById("stat-progress");
+    if (statProgress) statProgress.textContent = String(trackedExercises);
+}
+
+function renderProgressInsights() {
+    const totalSets = workoutHistory.reduce((sum, item) => sum + item.completedSets, 0);
+    const totalVolume = workoutHistory.reduce((sum, item) => sum + getWorkoutVolume(item), 0);
+    const now = new Date();
+    const weekStart = getWeekStart(now);
+    const weekCount = workoutHistory.filter(item => {
+        const date = new Date(item.date);
+        return date >= weekStart && date <= now;
+    }).length;
+
+    const weeks = [];
+    for (let offset = 7; offset >= 0; offset--) {
+        const start = new Date(weekStart);
+        start.setDate(start.getDate() - offset * 7);
+        const end = new Date(start);
+        end.setDate(end.getDate() + 7);
+        const count = workoutHistory.filter(item => {
+            const date = new Date(item.date);
+            return date >= start && date < end;
+        }).length;
+        weeks.push({ label: start.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" }), count });
+    }
+    const maxWeekCount = Math.max(1, ...weeks.map(week => week.count));
+    const bars = weeks.map(week => `
+        <div class="weekly-bar-item" title="${escapeHTML(week.label)}: ${week.count} treningów">
+            <div class="weekly-bar-track"><span style="height:${Math.max(5, week.count / maxWeekCount * 100)}%"></span></div>
+            <small>${escapeHTML(week.label)}</small>
+        </div>
+    `).join("");
+
+    const progressCards = getExerciseProgressRows().slice(0, 8).map(exercise => {
+        const latest = exercise.latest;
+        const previous = exercise.previous;
+        let comparison = "Pierwszy zapis – kolejne treningi pokażą zmianę.";
+        if (previous) {
+            const useWeight = latest.maxWeight > 0 || previous.maxWeight > 0;
+            const currentValue = useWeight ? latest.maxWeight : latest.completedReps;
+            const previousValue = useWeight ? previous.maxWeight : previous.completedReps;
+            const unit = useWeight ? "kg" : "powt.";
+            const delta = currentValue - previousValue;
+            const change = previousValue > 0 ? ` (${delta > 0 ? "+" : ""}${Math.round(delta / previousValue * 100)}%)` : "";
+            comparison = `${useWeight ? "Ciężar" : "Wykonane powtórzenia"}: ${currentValue} ${unit} · poprzednio ${previousValue} ${unit}${change}`;
+        }
+        const latestDate = new Date(latest.date).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
+        return `<article class="exercise-progress-card">
+            <div><h4>${escapeHTML(exercise.name)}</h4><small>Ostatni zapis: ${escapeHTML(latestDate)}</small></div>
+            <p>${escapeHTML(comparison)}</p>
+            <small>${exercise.sessions.length} zapisów · ostatnia objętość z ciężarem: ${Math.round(latest.volume).toLocaleString("pl-PL")} kg</small>
+        </article>`;
+    }).join("");
+
+    return `
+        <div class="progress-stats-grid">
+            <article class="stat-card"><p>Ukończone treningi</p><h3>${workoutHistory.length}</h3><small>W całej historii</small></article>
+            <article class="stat-card"><p>Treningi w tym tygodniu</p><h3>${weekCount}</h3><small>Od poniedziałku</small></article>
+            <article class="stat-card"><p>Wykonane serie</p><h3>${totalSets}</h3><small>Łącznie</small></article>
+            <article class="stat-card"><p>Objętość z ciężarem</p><h3>${Math.round(totalVolume).toLocaleString("pl-PL")}</h3><small>kg · serie × powtórzenia × ciężar</small></article>
+        </div>
+        <div class="progress-panel">
+            <div class="section-heading"><h3>Aktywność – ostatnie 8 tygodni</h3><p>Liczba ukończonych treningów w każdym tygodniu.</p></div>
+            <div class="weekly-bars">${bars}</div>
+        </div>
+        <div class="progress-panel">
+            <div class="section-heading"><h3>Progres ćwiczeń</h3><p>Porównanie ostatnich dwóch zapisów danego ćwiczenia. Starsze wpisy są uwzględniane.</p></div>
+            <div class="exercise-progress-list">${progressCards || '<p class="empty-message">Zakończ trening, aby zobaczyć analizę progresu.</p>'}</div>
+        </div>`;
+}
+
 function renderWorkoutHistory() {
     const section = document.getElementById("progress");
-    if (!section) return;
-    let historyContainer = document.getElementById("workout-history-list");
-    if (!historyContainer) {
-        section.innerHTML = `<div class="section-heading"><h2>Historia treningów</h2><p>Twoje ukończone sesje zapisane na tym urządzeniu.</p></div><div id="workout-history-list"></div>`;
-        historyContainer = document.getElementById("workout-history-list");
+    const historyContainer = document.getElementById("workout-history-list");
+    if (!section || !historyContainer) return;
+
+    let insights = document.getElementById("progress-insights");
+    if (!insights) {
+        insights = document.createElement("div");
+        insights.id = "progress-insights";
+        section.insertBefore(insights, historyContainer);
     }
+    insights.innerHTML = renderProgressInsights();
+
     if (!workoutHistory.length) {
         historyContainer.innerHTML = '<div class="placeholder-card"><h2>Brak ukończonych treningów</h2><p>Gdy zakończysz pierwszy trening w trybie aktywnym, pojawi się tutaj.</p></div>';
         return;
     }
+
     historyContainer.innerHTML = workoutHistory.map(item => {
-        const date = new Date(item.date);
-        const dateText = date.toLocaleString("pl-PL", {dateStyle:"medium", timeStyle:"short"});
-        const rows = Array.isArray(item.items) ? item.items.map(ex => `<li>${escapeHTML(ex.name)} — ${ex.completed}/${ex.sets} serii</li>`).join("") : "";
-        return `<article class="history-card"><div class="history-card-header"><h3>${escapeHTML(item.name)}</h3><span>${escapeHTML(dateText)}</span></div><p><strong>${item.completedSets} / ${item.totalSets} serii</strong></p><details><summary>Szczegóły ćwiczeń</summary><ul>${rows}</ul></details></article>`;
+        const dateText = new Date(item.date).toLocaleString("pl-PL", { dateStyle: "medium", timeStyle: "short" });
+        const rows = item.items.map(ex => {
+            const load = ex.weight > 0 ? ` · ${ex.weight} kg` : "";
+            return `<li>${escapeHTML(ex.name)} — ${ex.completed}/${ex.sets} serii · ${ex.completed * ex.reps} powt.${load}</li>`;
+        }).join("");
+        const durationText = item.durationSeconds == null ? "Czas trwania: brak danych (starszy zapis)" : `Czas trwania: ${formatDuration(item.durationSeconds)}`;
+        return `<article class="history-card">
+            <div class="history-card-header"><h3>${escapeHTML(item.name)}</h3><span>${escapeHTML(dateText)}</span></div>
+            <p><strong>${item.completedSets} / ${item.totalSets} serii</strong> · ${escapeHTML(durationText)}</p>
+            <p class="history-volume">Objętość z dodatkowym ciężarem: ${Math.round(getWorkoutVolume(item)).toLocaleString("pl-PL")} kg</p>
+            <details><summary>Szczegóły ćwiczeń</summary><ul>${rows}</ul></details>
+        </article>`;
     }).join("");
 }
 loadWorkoutHistory();

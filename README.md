@@ -10,7 +10,11 @@ Funkcje
 • automatyczne zapisywanie wersji roboczej treningu w przeglądarce,
 • zapisywanie, wczytywanie i usuwanie własnych planów treningowych,
 • nawigacja po sekcjach z obsługą przycisku „wstecz” (#workouts, #exercises itd.),
-• responsywny układ i obsługa klawiatury.
+• responsywny układ i obsługa klawiatury,
+• aktywny tryb treningu z odhaczaniem serii i timerem przerw,
+• historia ukończonych sesji z czasem trwania i szczegółami ćwiczeń,
+• statystyki aktywności, wykonanych serii i objętości treningowej,
+• analiza ostatnich wyników poszczególnych ćwiczeń.
 
 Technologie
 
@@ -64,13 +68,24 @@ Przechowywanie danych
 Aplikacja zapisuje dane lokalnie w przeglądarce przy użyciu localStorage:
 
 • homefit-workout-draft — aktualna wersja robocza treningu,
-• homefit-saved-workouts — zapisane plany treningowe.
+• homefit-saved-workouts — zapisane plany treningowe,
+• homefit-workout-history — historia ukończonych treningów.
 
 Dane nie są synchronizowane między urządzeniami ani wysyłane na serwer.
 
 Autor
 
 Markucjusz
+
+## Wersja 0.3 — PWA 1.0
+
+HomeFit Tracker można instalować z obsługiwanej przeglądarki jako aplikację PWA.
+- manifest aplikacji i ikony,
+- Service Worker z cache zasobów aplikacji,
+- podstawowy tryb offline po pierwszym poprawnym załadowaniu aplikacji online,
+- informacja o stanie połączenia i przycisk instalacji, jeśli przeglądarka udostępnia taką możliwość.
+
+Dane treningowe nadal są przechowywane lokalnie w przeglądarce (Local Storage). PWA nie synchronizuje ich między urządzeniami. Dane użytkownika nie są wysyłane na serwer.
 
 ## Portfolio autora
 
