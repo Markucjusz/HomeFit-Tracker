@@ -1,0 +1,98 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { loadCollectionSafely, saveCollectionSafely } = require("../../js/storage.js");
+
+function memoryStorage(initial = {}) {
+    const data = new Map(Object.entries(initial));
+    return {
+        getItem(key) { return data.has(key) ? data.get(key) : null; },
+        setItem(key, value) { data.set(key, String(value)); },
+        data
+    };
+}
+
+const identity = value => value;
+
+test("missing collection is an empty, writable collection", () => {
+    const storage = memoryStorage();
+    const result = loadCollectionSafely({ storage, key: "plans", normalize: identity });
+    assert.deepEqual(result.records, []);
+    assert.equal(result.writable, true);
+    assert.equal(storage.getItem("plans-backup-v1"), null);
+});
+
+test("valid collection loads without creating an unnecessary backup", () => {
+    const raw = JSON.stringify([{ id: "p1" }]);
+    const storage = memoryStorage({ plans: raw });
+    const result = loadCollectionSafely({ storage, key: "plans", normalize: identity });
+    assert.deepEqual(result.records, [{ id: "p1" }]);
+    assert.equal(result.writable, true);
+    assert.equal(storage.getItem("plans-backup-v1"), null);
+});
+
+test("format migration creates a raw backup before allowing a save", () => {
+    const raw = JSON.stringify([{ name: "Old plan" }]);
+    const storage = memoryStorage({ plans: raw });
+    const result = loadCollectionSafely({
+        storage, key: "plans",
+        normalize: value => ({ ...value, id: "generated" })
+    });
+    assert.equal(result.migrated, true);
+    assert.equal(result.writable, true);
+    assert.equal(storage.getItem("plans-backup-v1"), raw);
+    assert.equal(saveCollectionSafely({ storage, key: "plans", records: result.records, writable: result.writable }), true);
+});
+
+test("unrecognized records are excluded from the view but raw data is preserved and writes are blocked", () => {
+    const raw = JSON.stringify([{ id: "good" }, { invalid: true }]);
+    const storage = memoryStorage({ history: raw });
+    const result = loadCollectionSafely({
+        storage, key: "history",
+        normalize: value => value.id ? value : null
+    });
+    assert.deepEqual(result.records, [{ id: "good" }]);
+    assert.equal(result.rejectedRecords, 1);
+    assert.equal(result.writable, false);
+    assert.equal(storage.getItem("history"), raw);
+    assert.equal(storage.getItem("history-backup-v1"), raw);
+    assert.equal(saveCollectionSafely({ storage, key: "history", records: [], writable: result.writable }), false);
+    assert.equal(storage.getItem("history"), raw);
+});
+
+test("invalid JSON is backed up and never overwritten", () => {
+    const raw = "{ broken json";
+    const storage = memoryStorage({ history: raw });
+    const result = loadCollectionSafely({ storage, key: "history", normalize: identity });
+    assert.equal(result.error, "json");
+    assert.equal(result.writable, false);
+    assert.equal(storage.getItem("history-backup-v1"), raw);
+    assert.equal(saveCollectionSafely({ storage, key: "history", records: [], writable: result.writable }), false);
+    assert.equal(storage.getItem("history"), raw);
+});
+
+test("non-array JSON is backed up and writes are blocked", () => {
+    const raw = JSON.stringify({ id: "not-an-array" });
+    const storage = memoryStorage({ plans: raw });
+    const result = loadCollectionSafely({ storage, key: "plans", normalize: identity });
+    assert.equal(result.error, "shape");
+    assert.equal(result.writable, false);
+    assert.equal(storage.getItem("plans-backup-v1"), raw);
+});
+
+test("the first backup is never replaced by a later backup", () => {
+    const storage = memoryStorage({ "plans-backup-v1": "first copy" });
+    const result = loadCollectionSafely({
+        storage, key: "plans",
+        normalize: value => value,
+    });
+    assert.equal(result.writable, true);
+    assert.equal(storage.getItem("plans-backup-v1"), "first copy");
+});
+
+test("storage quota/write failures return false instead of throwing", () => {
+    const storage = {
+        getItem() { return null; },
+        setItem() { throw new Error("quota"); }
+    };
+    assert.equal(saveCollectionSafely({ storage, key: "plans", records: [], writable: true }), false);
+});
