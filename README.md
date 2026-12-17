@@ -75,3 +75,18 @@ Markucjusz
 ## Portfolio autora
 
 Więcej aplikacji i projektów: [Project Lab — portfolio projektów](https://markucjusz.github.io/Project-Hub/).
+
+
+## Wersja 0.3 — PWA 1.0
+
+HomeFit Tracker można instalować z obsługiwanej przeglądarki jako aplikację PWA.
+- manifest aplikacji i ikony,
+- Service Worker z cache zasobów aplikacji,
+- podstawowy tryb offline po pierwszym poprawnym załadowaniu aplikacji online,
+- informacja o stanie połączenia i przycisk instalacji, jeśli przeglądarka udostępnia taką możliwość.
+
+Dane treningowe nadal są przechowywane lokalnie w przeglądarce (Local Storage). PWA nie synchronizuje ich między urządzeniami. Przed czyszczeniem danych przeglądarki należy wykonać kopię danych, jeśli jest dostępna w aplikacji.
+
+## Portfolio autora
+
+Więcej aplikacji i projektów: [Project Lab — portfolio projektów](https://markucjusz.github.io/Project-Hub/).
