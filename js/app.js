@@ -31,6 +31,10 @@ let workoutItems = [];
 let savedWorkouts = [];
 let workoutHistory = [];
 
+// Blokada zapisu chroni surowe dane, jeśli nie uda się odczytać wszystkich rekordów.
+let savedWorkoutsStorageWritable = true;
+let workoutHistoryStorageWritable = true;
+
 // ---------- DOM ----------
 
 const navButtons = document.querySelectorAll(".nav-item");
@@ -490,19 +494,60 @@ if (workoutName) workoutName.addEventListener("input", saveWorkoutDraft);
 
 // ---------- SAVED WORKOUTS ----------
 
-function loadSavedWorkouts() {
+// Odczyt kolekcji bez ryzyka zastąpienia uszkodzonych danych pustą tablicą.
+function readStoredArray(key, label) {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return { records: [], writable: true, raw: null };
+
     try {
-        const stored = localStorage.getItem(SAVED_WORKOUTS_KEY);
-        const parsed = stored ? JSON.parse(stored) : [];
-        if (!Array.isArray(parsed)) throw new Error("Nieprawidłowy format zapisanych planów.");
-        savedWorkouts = parsed.map(normalizePlan).filter(Boolean);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error(`Nieprawidłowy format: ${label}.`);
+        return { records: parsed, writable: true, raw };
     } catch (error) {
-        console.error("Nie udało się wczytać zapisanych planów:", error);
-        savedWorkouts = [];
+        backupRawStorage(key, raw);
+        console.error(`Nie udało się odczytać ${label}:`, error);
+        return { records: [], writable: false, raw };
     }
 }
 
+// Zachowuje pierwszy surowy zapis przed migracją lub naprawą danych.
+function backupRawStorage(key, raw) {
+    if (raw === null) return true;
+    const backupKey = `${key}-backup-v1`;
+    try {
+        if (localStorage.getItem(backupKey) === null) {
+            localStorage.setItem(backupKey, raw);
+        }
+        return true;
+    } catch (error) {
+        console.error(`Nie udało się utworzyć kopii danych ${key}:`, error);
+        return false;
+    }
+}
+
+function loadSavedWorkouts() {
+    const result = readStoredArray(SAVED_WORKOUTS_KEY, "zapisane plany");
+    const normalized = result.records.map(normalizePlan).filter(Boolean);
+    savedWorkoutsStorageWritable = result.writable && normalized.length === result.records.length;
+
+    if (normalized.length !== result.records.length) {
+        const backupOk = backupRawStorage(SAVED_WORKOUTS_KEY, result.raw);
+        savedWorkoutsStorageWritable = false;
+        console.warn("Część zapisanych planów ma nieobsługiwany format. Oryginalne dane zachowano w kopii.", { backupOk });
+        showToast("Niektóre plany wymagają sprawdzenia. Oryginalne dane zostały zabezpieczone; zapis zmian jest tymczasowo zablokowany.", "error");
+    } else if (!result.writable) {
+        showToast("Nie udało się odczytać zapisanych planów. Dane zabezpieczono; zapis jest zablokowany.", "error");
+    }
+
+    savedWorkouts = normalized;
+}
+
 function persistSavedWorkouts(plans) {
+    if (!savedWorkoutsStorageWritable) {
+        showToast("Zapis planów zablokowany, aby nie nadpisać nierozpoznanych danych.", "error");
+        return false;
+    }
+
     try {
         localStorage.setItem(SAVED_WORKOUTS_KEY, JSON.stringify(plans));
         savedWorkouts = plans;
@@ -850,16 +895,28 @@ function normalizeHistoryRecord(record) {
 }
 
 function loadWorkoutHistory() {
-    try {
-        const data = JSON.parse(localStorage.getItem(WORKOUT_HISTORY_KEY) || "[]");
-        workoutHistory = Array.isArray(data) ? data.map(normalizeHistoryRecord).filter(Boolean) : [];
-    } catch (error) {
-        console.error("Nie udało się wczytać historii treningów:", error);
-        workoutHistory = [];
+    const result = readStoredArray(WORKOUT_HISTORY_KEY, "historia treningów");
+    const normalized = result.records.map(normalizeHistoryRecord).filter(Boolean);
+    workoutHistoryStorageWritable = result.writable && normalized.length === result.records.length;
+
+    if (normalized.length !== result.records.length) {
+        const backupOk = backupRawStorage(WORKOUT_HISTORY_KEY, result.raw);
+        workoutHistoryStorageWritable = false;
+        console.warn("Część wpisów historii ma nieobsługiwany format. Oryginalne dane zachowano w kopii.", { backupOk });
+        showToast("Część historii wymaga sprawdzenia. Oryginalne dane zabezpieczono; zapis historii jest tymczasowo zablokowany.", "error");
+    } else if (!result.writable) {
+        showToast("Nie udało się odczytać historii. Dane zabezpieczono; zapis historii jest zablokowany.", "error");
     }
+
+    workoutHistory = normalized;
 }
 
 function persistWorkoutHistory() {
+    if (!workoutHistoryStorageWritable) {
+        showToast("Zapis historii zablokowany, aby nie nadpisać nierozpoznanych danych.", "error");
+        return false;
+    }
+
     try {
         localStorage.setItem(WORKOUT_HISTORY_KEY, JSON.stringify(workoutHistory));
         return true;
