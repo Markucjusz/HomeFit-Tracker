@@ -497,35 +497,20 @@ if (workoutName) workoutName.addEventListener("input", saveWorkoutDraft);
 
 // ---------- SAVED WORKOUTS ----------
 
-// Odczyt kolekcji bez ryzyka zastąpienia uszkodzonych danych pustą tablicą.
-function readStoredArray(key, label) {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return { records: [], writable: true, raw: null };
+// Wspólny moduł przechowywania jest również testowany automatycznie w CI.
+const homeFitStorage = window.HomeFitStorage;
 
-    try {
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) throw new Error(`Nieprawidłowy format: ${label}.`);
-        return { records: parsed, writable: true, raw };
-    } catch (error) {
-        backupRawStorage(key, raw);
-        console.error(`Nie udało się odczytać ${label}:`, error);
-        return { records: [], writable: false, raw };
-    }
+function readStoredArray(key, label) {
+    return homeFitStorage.loadCollectionSafely({
+        storage: localStorage,
+        key,
+        label,
+        normalize: value => value
+    });
 }
 
-// Zachowuje pierwszy surowy zapis przed migracją lub naprawą danych.
 function backupRawStorage(key, raw) {
-    if (raw === null) return true;
-    const backupKey = `${key}-backup-v1`;
-    try {
-        if (localStorage.getItem(backupKey) === null) {
-            localStorage.setItem(backupKey, raw);
-        }
-        return true;
-    } catch (error) {
-        console.error(`Nie udało się utworzyć kopii danych ${key}:`, error);
-        return false;
-    }
+    return homeFitStorage.backupRawStorage(localStorage, key, raw);
 }
 
 function loadSavedWorkouts() {
@@ -555,7 +540,13 @@ function persistSavedWorkouts(plans) {
     }
 
     try {
-        localStorage.setItem(SAVED_WORKOUTS_KEY, JSON.stringify(plans));
+        const saved = homeFitStorage.saveCollectionSafely({
+            storage: localStorage,
+            key: SAVED_WORKOUTS_KEY,
+            records: plans,
+            writable: savedWorkoutsStorageWritable
+        });
+        if (!saved) throw new Error("Nie udało się bezpiecznie zapisać planów.");
         savedWorkouts = plans;
         return true;
     } catch (error) {
@@ -930,8 +921,12 @@ function persistWorkoutHistory() {
     }
 
     try {
-        localStorage.setItem(WORKOUT_HISTORY_KEY, JSON.stringify(workoutHistory));
-        return true;
+        return homeFitStorage.saveCollectionSafely({
+            storage: localStorage,
+            key: WORKOUT_HISTORY_KEY,
+            records: workoutHistory,
+            writable: workoutHistoryStorageWritable
+        });
     } catch (error) {
         console.error("Nie udało się zapisać historii treningów:", error);
         showToast("Nie udało się zapisać historii treningów.", "error");
