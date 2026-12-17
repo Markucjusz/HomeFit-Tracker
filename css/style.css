@@ -1239,3 +1239,18 @@ a {
   .weekly-bar-item small { font-size:9px; }
   .progress-panel { padding:14px; }
 }
+
+
+/* ---------- PWA 0.3 ---------- */
+.network-status { display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; }
+.network-status::before { content:""; width:7px; height:7px; border-radius:50%; background:#86efac; }
+.network-status.is-offline { color:#fca5a5; }
+.network-status.is-offline::before { background:#f87171; }
+.install-app-btn { padding:8px 12px; border:1px solid var(--border-hover); border-radius:var(--radius-sm); background:var(--accent-dark); color:var(--accent); font-weight:700; }
+.install-app-btn:hover { filter:brightness(1.15); }
+.install-app-btn[hidden] { display:none; }
+@media (max-width:600px) {
+  .topbar-label { flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+  .network-status { font-size:11px; }
+  .install-app-btn { padding:7px 9px; font-size:12px; }
+}
