@@ -1,4 +1,4 @@
-const CACHE_VERSION = "homefit-shell-v3";
+const CACHE_VERSION = "homefit-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,8 +8,6 @@ const APP_SHELL = [
   "./js/pwa.js",
   "./data/exercises.json",
   "./manifest.json",
-  "./icons/homefit-192.png",
-  "./icons/homefit-512.png",
   "./icons/homefit-192.svg",
   "./icons/homefit-512.svg"
 ];
@@ -33,10 +31,8 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
@@ -52,7 +48,6 @@ self.addEventListener("fetch", (event) => {
     })());
     return;
   }
-
   event.respondWith((async () => {
     const cached = await caches.match(request);
     if (cached) return cached;
