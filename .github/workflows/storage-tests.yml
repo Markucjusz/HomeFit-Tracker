@@ -1,0 +1,20 @@
+name: HomeFit data safety tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, homefit-0.2-history-progress]
+
+jobs:
+  storage-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run data safety tests
+        run: npm test
