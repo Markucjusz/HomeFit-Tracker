@@ -271,6 +271,20 @@
           <p>Twoje ukończone sesje zapisane na tym urządzeniu.</p>
         </div>
         <div id="workout-history-list"></div>
+
+        <section class="backup-panel" aria-labelledby="backup-heading">
+          <div class="section-heading">
+            <h3 id="backup-heading">Kopia zapasowa danych</h3>
+            <p>Zapisz plany i historię w pliku JSON, aby przenieść je na inne urządzenie lub odtworzyć później.</p>
+          </div>
+          <div class="backup-actions">
+            <button id="export-backup-btn" class="btn-primary" type="button">Eksportuj kopię JSON</button>
+            <button id="import-backup-btn" type="button">Importuj kopię JSON</button>
+            <input id="import-backup-file" type="file" accept="application/json,.json" hidden>
+          </div>
+          <p id="last-backup-info" class="backup-last-info" role="status" aria-live="polite">Sprawdzanie daty kopii…</p>
+          <p class="backup-note">Import zastępuje aktualne dane. Przed zmianą aplikacja zabezpieczy bieżące plany, historię i wersję roboczą w pamięci urządzenia.</p>
+        </section>
       </section>
 
     </main>
