@@ -1254,3 +1254,35 @@ a {
   .network-status { font-size:11px; }
   .install-app-btn { padding:7px 9px; font-size:12px; }
 }
+
+
+/* Kopia zapasowa danych */
+.backup-panel {
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border-color, #dce3eb);
+    border-radius: 1rem;
+    background: var(--card-background, #fff);
+}
+.backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1rem;
+}
+.backup-actions button {
+    min-height: 44px;
+    padding: .7rem 1rem;
+    border: 1px solid var(--border-color, #dce3eb);
+    border-radius: .65rem;
+    cursor: pointer;
+}
+.backup-last-info, .backup-note {
+    margin-top: .85rem;
+    color: var(--text-secondary, #64748b);
+    font-size: .9rem;
+}
+@media (max-width: 560px) {
+    .backup-actions { flex-direction: column; }
+    .backup-actions button { width: 100%; }
+}

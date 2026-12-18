@@ -17,11 +17,11 @@
         try {
             raw = storage.getItem(key);
         } catch (error) {
-            return { records: [], writable: false, error: "read", backupCreated: false, backupFailed: false, rejectedRecords: 0, migrated: false };
+            return { records: [], raw: null, writable: false, error: "read", backupCreated: false, backupFailed: false, rejectedRecords: 0, migrated: false };
         }
 
         if (raw === null) {
-            return { records: [], writable: true, error: null, backupCreated: false, backupFailed: false, rejectedRecords: 0, migrated: false };
+            return { records: [], raw: null, writable: true, error: null, backupCreated: false, backupFailed: false, rejectedRecords: 0, migrated: false };
         }
 
         let parsed;
@@ -29,12 +29,12 @@
             parsed = JSON.parse(raw);
         } catch (error) {
             const backupCreated = backupRawStorage(storage, key, raw);
-            return { records: [], writable: false, error: "json", backupCreated, backupFailed: !backupCreated, rejectedRecords: 0, migrated: false, label };
+            return { records: [], raw, writable: false, error: "json", backupCreated, backupFailed: !backupCreated, rejectedRecords: 0, migrated: false, label };
         }
 
         if (!Array.isArray(parsed)) {
             const backupCreated = backupRawStorage(storage, key, raw);
-            return { records: [], writable: false, error: "shape", backupCreated, backupFailed: !backupCreated, rejectedRecords: 0, migrated: false, label };
+            return { records: [], raw, writable: false, error: "shape", backupCreated, backupFailed: !backupCreated, rejectedRecords: 0, migrated: false, label };
         }
 
         let records;
@@ -42,7 +42,7 @@
             records = parsed.map(normalize);
         } catch (error) {
             const backupCreated = backupRawStorage(storage, key, raw);
-            return { records: [], writable: false, error: "normalize", backupCreated, backupFailed: !backupCreated, rejectedRecords: parsed.length, migrated: false, label };
+            return { records: [], raw, writable: false, error: "normalize", backupCreated, backupFailed: !backupCreated, rejectedRecords: parsed.length, migrated: false, label };
         }
 
         const rejectedRecords = records.filter(record => record == null).length;
@@ -54,6 +54,7 @@
 
         return {
             records: acceptedRecords,
+            raw,
             writable: rejectedRecords === 0 && !backupFailed,
             error: rejectedRecords > 0 ? "records" : null,
             backupCreated,

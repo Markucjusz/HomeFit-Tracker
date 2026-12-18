@@ -96,3 +96,11 @@ test("storage quota/write failures return false instead of throwing", () => {
     };
     assert.equal(saveCollectionSafely({ storage, key: "plans", records: [], writable: true }), false);
 });
+
+
+test("raw source string is returned for safe migration backup", () => {
+    const raw = JSON.stringify([{ name: "Legacy plan" }]);
+    const storage = memoryStorage({ plans: raw });
+    const result = loadCollectionSafely({ storage, key: "plans", normalize: identity });
+    assert.equal(result.raw, raw);
+});

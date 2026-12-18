@@ -860,6 +860,144 @@ if (savedWorkoutsList) {
 
 
 
+// ---------- DATA BACKUP / RESTORE ----------
+
+const BACKUP_VERSION = 1;
+const LAST_BACKUP_KEY = "homefit-last-backup-export";
+const backupExportButton = document.getElementById("export-backup-btn");
+const backupImportButton = document.getElementById("import-backup-btn");
+const backupFileInput = document.getElementById("import-backup-file");
+const lastBackupInfo = document.getElementById("last-backup-info");
+
+function updateLastBackupInfo() {
+    if (!lastBackupInfo) return;
+    const value = localStorage.getItem(LAST_BACKUP_KEY);
+    if (!value) {
+        lastBackupInfo.textContent = "Nie utworzono jeszcze kopii zapasowej.";
+        return;
+    }
+    const date = new Date(value);
+    lastBackupInfo.textContent = Number.isFinite(date.getTime())
+        ? `Ostatnia kopia: ${date.toLocaleString("pl-PL")}`
+        : "Data ostatniej kopii jest niedostępna.";
+}
+
+function exportHomeFitBackup() {
+    try {
+        const payload = {
+            app: "HomeFit Tracker",
+            formatVersion: BACKUP_VERSION,
+            exportedAt: new Date().toISOString(),
+            data: {
+                draft: localStorage.getItem(DRAFT_KEY),
+                plans: localStorage.getItem(SAVED_WORKOUTS_KEY),
+                history: localStorage.getItem(WORKOUT_HISTORY_KEY)
+            }
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const stamp = payload.exportedAt.replace(/[:.]/g, "-");
+        link.href = url;
+        link.download = `homefit-backup-${stamp}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        localStorage.setItem(LAST_BACKUP_KEY, payload.exportedAt);
+        updateLastBackupInfo();
+        showToast("Kopia zapasowa została przygotowana.", "success");
+    } catch (error) {
+        console.error("Eksport kopii HomeFit nie powiódł się:", error);
+        showToast("Nie udało się utworzyć kopii zapasowej.", "error");
+    }
+}
+
+function validateBackupPayload(payload) {
+    if (!payload || typeof payload !== "object" || payload.app !== "HomeFit Tracker" ||
+        payload.formatVersion !== BACKUP_VERSION || !payload.data || typeof payload.data !== "object") {
+        throw new Error("Nieobsługiwany format pliku kopii.");
+    }
+    const data = payload.data;
+    const parseCollection = (raw, label, normalizer) => {
+        if (raw === null) return [];
+        if (typeof raw !== "string") throw new Error(`Nieprawidłowe dane: ${label}.`);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error(`Nieprawidłowa kolekcja: ${label}.`);
+        const normalized = parsed.map(normalizer);
+        if (normalized.some(item => item == null)) throw new Error(`Kopia zawiera nieobsługiwane rekordy: ${label}.`);
+        return normalized;
+    };
+    const plans = parseCollection(data.plans, "plany", normalizePlan);
+    const history = parseCollection(data.history, "historia", normalizeHistoryRecord);
+    let draft = null;
+    if (data.draft !== null) {
+        if (typeof data.draft !== "string") throw new Error("Nieprawidłowa wersja robocza.");
+        draft = JSON.parse(data.draft);
+        if (!draft || typeof draft !== "object" || !Array.isArray(draft.items)) {
+            throw new Error("Nieprawidłowa wersja robocza.");
+        }
+        const items = draft.items.map(normalizeWorkoutItem);
+        if (items.some(item => item == null)) throw new Error("Wersja robocza zawiera nieobsługiwane ćwiczenia.");
+        draft = { name: asText(draft.name), items };
+    }
+    return {
+        draft: draft === null ? null : JSON.stringify(draft),
+        plans: JSON.stringify(plans),
+        history: JSON.stringify(history)
+    };
+}
+
+async function importHomeFitBackup(file) {
+    if (!file) return;
+    try {
+        const payload = JSON.parse(await file.text());
+        const values = validateBackupPayload(payload);
+        const summary = [
+            `Plany: ${JSON.parse(values.plans).length}`,
+            `treningi w historii: ${JSON.parse(values.history).length}`
+        ].join("\\n");
+        if (!confirm(`Import zastąpi obecne plany, historię i wersję roboczą.\\n\\n${summary}\\n\\nPrzed importem zostanie utworzona kopia obecnych danych. Kontynuować?`)) return;
+
+        const keys = [DRAFT_KEY, SAVED_WORKOUTS_KEY, WORKOUT_HISTORY_KEY];
+        const previous = Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)]));
+        const backupStamp = new Date().toISOString().replace(/[:.]/g, "-");
+        try {
+            keys.forEach((key, index) => {
+                const oldValue = previous[key];
+                if (oldValue !== null) localStorage.setItem(`homefit-pre-import-${backupStamp}-${key}`, oldValue);
+                const nextValue = [values.draft, values.plans, values.history][index];
+                if (nextValue === null) localStorage.removeItem(key);
+                else localStorage.setItem(key, nextValue);
+            });
+        } catch (writeError) {
+            keys.forEach(key => {
+                try {
+                    if (previous[key] === null) localStorage.removeItem(key);
+                    else localStorage.setItem(key, previous[key]);
+                } catch (rollbackError) {
+                    console.error("Nie udało się przywrócić danych po błędzie importu:", rollbackError);
+                }
+            });
+            throw writeError;
+        }
+        showToast("Kopia została zaimportowana. Odśwież aplikację, aby wczytać dane.", "success");
+        updateLastBackupInfo();
+    } catch (error) {
+        console.error("Import kopii HomeFit nie powiódł się:", error);
+        showToast(error.message || "Nie udało się zaimportować kopii.", "error");
+    } finally {
+        if (backupFileInput) backupFileInput.value = "";
+    }
+}
+
+if (backupExportButton) backupExportButton.addEventListener("click", exportHomeFitBackup);
+if (backupImportButton && backupFileInput) {
+    backupImportButton.addEventListener("click", () => backupFileInput.click());
+    backupFileInput.addEventListener("change", () => importHomeFitBackup(backupFileInput.files?.[0]));
+}
+updateLastBackupInfo();
+
 // ---------- WORKOUT HISTORY ----------
 function normalizeHistoryRecord(record) {
     if (!record || typeof record !== "object" || !record.date || !record.name) return null;
