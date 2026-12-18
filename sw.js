@@ -1,4 +1,4 @@
-const CACHE_VERSION = "homefit-shell-v2";
+const CACHE_VERSION = "homefit-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,8 @@ const APP_SHELL = [
   "./js/pwa.js",
   "./data/exercises.json",
   "./manifest.json",
+  "./icons/homefit-192.png",
+  "./icons/homefit-512.png",
   "./icons/homefit-192.svg",
   "./icons/homefit-512.svg"
 ];
