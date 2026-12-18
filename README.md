@@ -1,6 +1,6 @@
-HomeFit Tracker
+HomeFit Tracker — wersja 0.3.1
 
-Prosta aplikacja webowa do tworzenia treningów domowych i przeglądania biblioteki ćwiczeń.
+Instalowalna aplikacja PWA do tworzenia treningów domowych, przeglądania biblioteki ćwiczeń, prowadzenia historii i zabezpieczania danych przez eksport/import kopii JSON.
 
 Funkcje
 
