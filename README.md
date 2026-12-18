@@ -22,7 +22,8 @@ Technologie
 • CSS3,
 • JavaScript (bez bibliotek),
 • Local Storage,
-• Fetch API.
+• Fetch API,
+• Service Worker (PWA).
 
 Uruchomienie
 
@@ -43,9 +44,14 @@ Struktura projektu
 ├── css/
 │   └── style.css
 ├── js/
-│   └── app.js
-└── data/
-    └── exercises.json
+│   ├── app.js
+│   ├── storage.js
+│   └── pwa.js
+├── data/
+│   └── exercises.json
+└── icons/
+    ├── homefit-192.png
+    └── homefit-512.png
 
 Format ćwiczenia (data/exercises.json)
 
@@ -73,32 +79,24 @@ Aplikacja zapisuje dane lokalnie w przeglądarce przy użyciu localStorage:
 
 Dane nie są synchronizowane między urządzeniami ani wysyłane na serwer.
 
-Autor
-
-Markucjusz
-
 ## Wersja 0.3 — PWA 1.0
 
 HomeFit Tracker można instalować z obsługiwanej przeglądarki jako aplikację PWA.
-- manifest aplikacji i ikony,
-- Service Worker z cache zasobów aplikacji,
+- manifest aplikacji z ikonami PNG 192×192 i 512×512 oraz dodatkowymi wariantami SVG,
+- Service Worker z cache zasobów aplikacji i ikon,
 - podstawowy tryb offline po pierwszym poprawnym załadowaniu aplikacji online,
 - informacja o stanie połączenia i przycisk instalacji, jeśli przeglądarka udostępnia taką możliwość.
 
+Po pierwszym uruchomieniu online poczekaj na aktywację Service Workera, zanim przetestujesz tryb offline. Instalacja PWA i obsługa offline zależą od przeglądarki i wymagają bezpiecznego kontekstu (HTTPS; lokalnie localhost).
+
 Dane treningowe nadal są przechowywane lokalnie w przeglądarce (Local Storage). PWA nie synchronizuje ich między urządzeniami. Dane użytkownika nie są wysyłane na serwer.
-
-## Portfolio autora
-
-Więcej aplikacji i projektów: [Project Lab — portfolio projektów](https://markucjusz.github.io/Project-Hub/).
-
 
 ## Bezpieczeństwo danych przy aktualizacjach
 
-- Przed migracją formatu planów lub historii aplikacja tworzy pierwszą kopię surowych danych w Local Storage (klucze z końcówką `-backup-v1`).
+- Przed migracją formatu planów lub historii aplikacja tworzy pierwszą kopię surowych danych w Local Storage (klucze z końcówką -backup-v1).
 - Jeśli rekord ma nierozpoznany format albo kolekcji nie można odczytać, aplikacja nie zapisuje pustej tablicy w miejsce oryginalnych danych.
 - Zapis danej kolekcji jest blokowany do czasu poprawnego odczytu i zabezpieczenia danych, aby nowa wersja nie nadpisała ich niekompletną zawartością.
 - Dane pozostają lokalne dla konkretnej przeglądarki i jej profilu; nie są automatycznie synchronizowane między urządzeniami.
-
 
 ## Testy bezpieczeństwa danych
 
@@ -109,3 +107,9 @@ npm test
 ```
 
 GitHub Actions uruchamia je przy zmianach w pull requeście oraz pushu do głównej i roboczej gałęzi.
+
+## Portfolio autora
+
+Więcej aplikacji i projektów: [Project Lab — portfolio projektów](https://markucjusz.github.io/Project-Hub/).
+
+Autor: Markucjusz
