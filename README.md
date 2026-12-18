@@ -113,3 +113,13 @@ GitHub Actions uruchamia je przy zmianach w pull requeście oraz pushu do głów
 Więcej aplikacji i projektów: [Project Lab — portfolio projektów](https://markucjusz.github.io/Project-Hub/).
 
 Autor: Markucjusz
+
+
+## Wersja 0.3.1 — kopia zapasowa JSON
+
+- Eksport planów, historii treningów i wersji roboczej do pliku JSON.
+- Import kopii JSON po sprawdzeniu formatu i rekordów.
+- Przed importem aplikacja prosi o potwierdzenie zastąpienia bieżących danych.
+- Przed nadpisaniem tworzone są lokalne kopie dotychczasowych danych.
+- Interfejs pokazuje datę ostatniego eksportu kopii na danym urządzeniu/przeglądarce.
+- Kopie są plikami użytkownika; aplikacja nie wysyła ich do chmury ani na serwer.
