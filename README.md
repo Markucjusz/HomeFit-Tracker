@@ -1,4 +1,4 @@
-HomeFit Tracker — wersja 0.3.1
+HomeFit Tracker — wersja 0.3.2
 
 Instalowalna aplikacja PWA do tworzenia treningów domowych, przeglądania biblioteki ćwiczeń, prowadzenia historii i zabezpieczania danych przez eksport/import kopii JSON.
 
@@ -123,3 +123,12 @@ Autor: Markucjusz
 - Przed nadpisaniem tworzone są lokalne kopie dotychczasowych danych.
 - Interfejs pokazuje datę ostatniego eksportu kopii na danym urządzeniu/przeglądarce.
 - Kopie są plikami użytkownika; aplikacja nie wysyła ich do chmury ani na serwer.
+
+
+## Wersja 0.3.2 — stabilizacja i bezpieczeństwo danych
+
+- Zapis ukończonego treningu jest potwierdzany dopiero po udanym zapisie historii; przy błędzie widok treningu pozostaje otwarty.
+- Uszkodzona lub nierozpoznana wersja robocza jest zabezpieczana surową kopią, a jej zapis zostaje zablokowany, aby nie nadpisać oryginału.
+- Walidacja historii odrzuca rekordy z niefinitywnymi wartościami liczbowymi i ogranicza wartości do rozsądnych zakresów.
+- Rozszerzono automatyczne testy modułu bezpiecznego przechowywania danych.
+- Testy PWA i pełnego interfejsu wymagają dodatkowej weryfikacji w przeglądarce; nie są zastępowane testami jednostkowymi.
