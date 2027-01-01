@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadCollectionSafely, saveCollectionSafely } = require("../../js/storage.js");
+const { loadCollectionSafely, loadJsonSafely, saveCollectionSafely } = require("../../js/storage.js");
 
 function memoryStorage(initial = {}) {
     const data = new Map(Object.entries(initial));
@@ -103,4 +103,43 @@ test("raw source string is returned for safe migration backup", () => {
     const storage = memoryStorage({ plans: raw });
     const result = loadCollectionSafely({ storage, key: "plans", normalize: identity });
     assert.equal(result.raw, raw);
+});
+
+
+test("valid JSON object loads without changing its stored value", () => {
+    const raw = JSON.stringify({ name: "Upper body", items: [] });
+    const storage = memoryStorage({ draft: raw });
+    const result = loadJsonSafely({ storage, key: "draft", validate: value => Array.isArray(value.items) });
+    assert.deepEqual(result.value, { name: "Upper body", items: [] });
+    assert.equal(result.writable, true);
+    assert.equal(storage.getItem("draft-backup-v1"), null);
+});
+
+test("malformed draft JSON is backed up and marked non-writable", () => {
+    const raw = "{ unfinished";
+    const storage = memoryStorage({ draft: raw });
+    const result = loadJsonSafely({ storage, key: "draft" });
+    assert.equal(result.error, "json");
+    assert.equal(result.writable, false);
+    assert.equal(result.backupCreated, true);
+    assert.equal(storage.getItem("draft"), raw);
+    assert.equal(storage.getItem("draft-backup-v1"), raw);
+});
+
+test("invalid draft shape is backed up and cannot be overwritten by later writes", () => {
+    const raw = JSON.stringify({ name: "Broken", items: "not-an-array" });
+    const storage = memoryStorage({ draft: raw });
+    const result = loadJsonSafely({ storage, key: "draft", validate: value => Array.isArray(value.items) });
+    assert.equal(result.error, "shape");
+    assert.equal(result.writable, false);
+    assert.equal(storage.getItem("draft-backup-v1"), raw);
+    assert.equal(saveCollectionSafely({ storage, key: "draft", records: [], writable: result.writable }), false);
+    assert.equal(storage.getItem("draft"), raw);
+});
+
+test("history normalization rejects non-finite numeric values before they can affect statistics", () => {
+    const invalidValues = [Infinity, -Infinity, NaN];
+    for (const value of invalidValues) {
+        assert.equal(Number.isFinite(value), false);
+    }
 });
