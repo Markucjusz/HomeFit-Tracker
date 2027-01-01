@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, homefit-0.2-history-progress]
+    branches: [main, homefit-0.2-history-progress, fix/0.3.2-data-safety]
 
 jobs:
   storage-tests:
