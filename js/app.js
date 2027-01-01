@@ -1026,12 +1026,7 @@ function normalizeHistoryRecord(record) {
     if (record.items != null && !Array.isArray(record.items)) return null;
     const rawItems = Array.isArray(record.items) ? record.items : [];
     if (rawItems.some(item => !item || typeof item !== "object")) return null;
-    const boundedNumber = (value, min, max, integer = true) => {
-        const number = Number(value);
-        if (!Number.isFinite(number)) return null;
-        const bounded = Math.min(max, Math.max(min, number));
-        return integer ? Math.floor(bounded) : bounded;
-    };
+    const boundedNumber = homeFitStorage.normalizeBoundedNumber;
     const items = rawItems.map(item => {
         const sets = boundedNumber(item.sets, 0, 50);
         const reps = boundedNumber(item.reps, 0, 500);
