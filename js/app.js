@@ -340,7 +340,13 @@ if (exerciseList) {
 
 // ---------- WORKOUT DRAFT ----------
 
+let workoutDraftStorageWritable = true;
+
 function saveWorkoutDraft() {
+    if (!workoutDraftStorageWritable) {
+        showToast("Zapis wersji roboczej zablokowany, aby nie nadpisać nierozpoznanych danych.", "error");
+        return false;
+    }
     try {
         localStorage.setItem(DRAFT_KEY, JSON.stringify({
             name: workoutName ? workoutName.value : "",
@@ -349,26 +355,35 @@ function saveWorkoutDraft() {
         return true;
     } catch (error) {
         console.error("Nie udało się zapisać wersji roboczej:", error);
+        showToast("Nie udało się zapisać wersji roboczej. Sprawdź wolne miejsce w pamięci przeglądarki.", "error");
         return false;
     }
 }
 
 function loadWorkoutDraft() {
-    try {
-        const stored = localStorage.getItem(DRAFT_KEY);
-        if (!stored) return;
-
-        const draft = JSON.parse(stored);
-        if (!draft || typeof draft !== "object") throw new Error("Nieprawidłowy format wersji roboczej.");
-
-        if (workoutName) workoutName.value = asText(draft.name);
-        workoutItems = Array.isArray(draft.items)
-            ? draft.items.map(normalizeWorkoutItem).filter(Boolean)
-            : [];
-    } catch (error) {
-        console.error("Nie udało się wczytać wersji roboczej:", error);
-        workoutItems = [];
+    const result = homeFitStorage.loadJsonSafely({
+        storage: localStorage,
+        key: DRAFT_KEY,
+        validate: draft => Boolean(
+            draft && typeof draft === "object" && !Array.isArray(draft) &&
+            Array.isArray(draft.items) &&
+            draft.items.every(item => normalizeWorkoutItem(item) !== null)
+        )
+    });
+    if (result.error) {
+        workoutDraftStorageWritable = false;
+        console.error("Nie udało się bezpiecznie wczytać wersji roboczej:", result.error);
+        showToast(
+            result.backupCreated
+                ? "Wersja robocza ma nieprawidłowy format. Oryginał zabezpieczono; zapis jest zablokowany."
+                : "Nie udało się odczytać lub zabezpieczyć wersji roboczej. Zapis jest zablokowany.",
+            "error"
+        );
+        return;
     }
+    if (!result.value) return;
+    if (workoutName) workoutName.value = asText(result.value.name);
+    workoutItems = result.value.items.map(normalizeWorkoutItem);
 }
 
 // ---------- WORKOUT BUILDER ----------
@@ -805,8 +820,13 @@ function finishActiveWorkout() {
             completed: (activeWorkoutChecks[String(index)] || []).length
         }))
     };
-    workoutHistory.unshift(record);
-    persistWorkoutHistory();
+    const previousHistory = workoutHistory;
+    workoutHistory = [record, ...previousHistory];
+    if (!persistWorkoutHistory()) {
+        workoutHistory = previousHistory;
+        // Nie zamykaj widoku: użytkownik może ponowić próbę lub wyeksportować dane.
+        return;
+    }
     renderWorkoutHistory();
     updateWorkoutHistoryStats();
     showToast("Trening zapisany w historii! 💪", "success");
@@ -1006,17 +1026,26 @@ function normalizeHistoryRecord(record) {
     if (record.items != null && !Array.isArray(record.items)) return null;
     const rawItems = Array.isArray(record.items) ? record.items : [];
     if (rawItems.some(item => !item || typeof item !== "object")) return null;
+    const boundedNumber = (value, min, max, integer = true) => {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return null;
+        const bounded = Math.min(max, Math.max(min, number));
+        return integer ? Math.floor(bounded) : bounded;
+    };
     const items = rawItems.map(item => {
-        const sets = Math.max(0, Math.floor(Number(item.sets) || 0));
-        const reps = Math.max(0, Math.floor(Number(item.reps) || 0));
-        const weight = Math.max(0, Number(item.weight) || 0);
-        const completed = Math.min(sets, Math.max(0, Math.floor(Number(item.completed) || 0)));
+        const sets = boundedNumber(item.sets, 0, 50);
+        const reps = boundedNumber(item.reps, 0, 500);
+        const weight = boundedNumber(item.weight, 0, 1000, false);
+        const completedRaw = boundedNumber(item.completed, 0, 50);
+        if (sets === null || reps === null || weight === null || completedRaw === null) return null;
+        const completed = Math.min(sets, completedRaw);
         return {
             id: typeof item.id === "string" ? item.id : "",
             name: typeof item.name === "string" ? item.name : "Ćwiczenie",
             sets, reps, weight, completed
         };
     });
+    if (items.some(item => item === null)) return null;
     const derivedTotal = items.reduce((sum, item) => sum + item.sets, 0);
     const derivedCompleted = items.reduce((sum, item) => sum + item.completed, 0);
     const duration = Number(record.durationSeconds);
