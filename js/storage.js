@@ -65,6 +65,30 @@
         };
     }
 
+    function loadJsonSafely({ storage, key, validate = value => value !== null && typeof value === "object" }) {
+        let raw;
+        try {
+            raw = storage.getItem(key);
+        } catch (error) {
+            return { value: null, raw: null, writable: false, error: "read", backupCreated: false };
+        }
+        if (raw === null) return { value: null, raw: null, writable: true, error: null, backupCreated: false };
+        let value;
+        try {
+            value = JSON.parse(raw);
+        } catch (error) {
+            const backupCreated = backupRawStorage(storage, key, raw);
+            return { value: null, raw, writable: false, error: "json", backupCreated };
+        }
+        let valid = false;
+        try { valid = Boolean(validate(value)); } catch (error) { valid = false; }
+        if (!valid) {
+            const backupCreated = backupRawStorage(storage, key, raw);
+            return { value: null, raw, writable: false, error: "shape", backupCreated };
+        }
+        return { value, raw, writable: true, error: null, backupCreated: false };
+    }
+
     function saveCollectionSafely({ storage, key, records, writable = true }) {
         if (!writable) return false;
         try {
@@ -75,7 +99,7 @@
         }
     }
 
-    const api = { backupRawStorage, loadCollectionSafely, saveCollectionSafely };
+    const api = { backupRawStorage, loadCollectionSafely, loadJsonSafely, saveCollectionSafely };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     root.HomeFitStorage = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
