@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadCollectionSafely, loadJsonSafely, saveCollectionSafely } = require("../../js/storage.js");
+const { loadCollectionSafely, loadJsonSafely, normalizeBoundedNumber, saveCollectionSafely } = require("../../js/storage.js");
 
 function memoryStorage(initial = {}) {
     const data = new Map(Object.entries(initial));
@@ -137,9 +137,15 @@ test("invalid draft shape is backed up and cannot be overwritten by later writes
     assert.equal(storage.getItem("draft"), raw);
 });
 
-test("history normalization rejects non-finite numeric values before they can affect statistics", () => {
-    const invalidValues = [Infinity, -Infinity, NaN];
-    for (const value of invalidValues) {
-        assert.equal(Number.isFinite(value), false);
+test("bounded numeric normalization rejects non-finite history values", () => {
+    for (const value of [Infinity, -Infinity, NaN, "Infinity", "-Infinity"]) {
+        assert.equal(normalizeBoundedNumber(value, 0, 1000), null);
     }
+});
+
+test("bounded numeric normalization clamps finite values and preserves decimal weights", () => {
+    assert.equal(normalizeBoundedNumber(-10, 0, 50), 0);
+    assert.equal(normalizeBoundedNumber(999, 0, 50), 50);
+    assert.equal(normalizeBoundedNumber(12.75, 0, 1000, false), 12.75);
+    assert.equal(normalizeBoundedNumber(3.9, 0, 50), 3);
 });
