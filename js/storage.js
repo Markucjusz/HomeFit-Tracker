@@ -89,6 +89,13 @@
         return { value, raw, writable: true, error: null, backupCreated: false };
     }
 
+    function normalizeBoundedNumber(value, min, max, integer = true) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return null;
+        const bounded = Math.min(max, Math.max(min, number));
+        return integer ? Math.floor(bounded) : bounded;
+    }
+
     function saveCollectionSafely({ storage, key, records, writable = true }) {
         if (!writable) return false;
         try {
@@ -99,7 +106,7 @@
         }
     }
 
-    const api = { backupRawStorage, loadCollectionSafely, loadJsonSafely, saveCollectionSafely };
+    const api = { backupRawStorage, loadCollectionSafely, loadJsonSafely, normalizeBoundedNumber, saveCollectionSafely };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     root.HomeFitStorage = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
