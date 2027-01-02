@@ -89,6 +89,20 @@
         return { value, raw, writable: true, error: null, backupCreated: false };
     }
 
+    function isValidWorkoutDraft(draft) {
+        if (!draft || typeof draft !== "object" || Array.isArray(draft) ||
+            typeof draft.name !== "string" || !Array.isArray(draft.items)) return false;
+        return draft.items.every(item => {
+            if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+            return typeof item.id === "string" && item.id.trim() !== "" &&
+                typeof item.name === "string" && item.name.trim() !== "" &&
+                Number.isInteger(item.sets) && item.sets >= 1 && item.sets <= 50 &&
+                Number.isInteger(item.reps) && item.reps >= 1 && item.reps <= 500 &&
+                typeof item.weight === "number" && Number.isFinite(item.weight) &&
+                item.weight >= 0 && item.weight <= 1000;
+        });
+    }
+
     function normalizeBoundedNumber(value, min, max, integer = true) {
         const number = Number(value);
         if (!Number.isFinite(number)) return null;
@@ -106,7 +120,7 @@
         }
     }
 
-    const api = { backupRawStorage, loadCollectionSafely, loadJsonSafely, normalizeBoundedNumber, saveCollectionSafely };
+    const api = { backupRawStorage, loadCollectionSafely, loadJsonSafely, isValidWorkoutDraft, normalizeBoundedNumber, saveCollectionSafely };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     root.HomeFitStorage = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
