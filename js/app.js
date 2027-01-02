@@ -493,7 +493,8 @@ if (workoutItemsContainer) {
         const input = event.target;
         if (!input.matches || !input.matches("input[data-field]")) return;
 
-        const index = Number(input.dataset.index);        const field = input.dataset.field;
+        const index = Number(input.dataset.index);
+        const field = input.dataset.field;
         if (!Number.isInteger(index) || !workoutItems[index] || !PARAMS[field]) return;
 
         const value = clampParam(field, input.value);
@@ -992,7 +993,8 @@ async function importHomeFitBackup(file) {
                     else localStorage.setItem(key, previous[key]);
                 } catch (rollbackError) {
                     console.error("Nie udało się przywrócić danych po błędzie importu:", rollbackError);
-                }            });
+                }
+            });
             throw writeError;
         }
         showToast("Kopia została zaimportowana. Odśwież aplikację, aby wczytać dane.", "success");
