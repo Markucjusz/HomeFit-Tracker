@@ -976,48 +976,22 @@ async function importHomeFitBackup(file) {
         ].join("\\n");
         if (!confirm(`Import zastąpi obecne plany, historię i wersję roboczą.\\n\\n${summary}\\n\\nPrzed importem zostanie utworzona kopia obecnych danych. Kontynuować?`)) return;
 
-        const keys = [DRAFT_KEY, SAVED_WORKOUTS_KEY, WORKOUT_HISTORY_KEY];
-        const previous = Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)]));
         const backupStamp = new Date().toISOString().replace(/[:.]/g, "-");
-        const createdBackupKeys = [];
-        try {
-            keys.forEach((key, index) => {
-                const oldValue = previous[key];
-                if (oldValue !== null) {
-                    const backupKey = `homefit-pre-import-${backupStamp}-${key}`;
-                    localStorage.setItem(backupKey, oldValue);
-                    if (localStorage.getItem(backupKey) !== oldValue) {
-                        throw new Error("Nie udało się potwierdzić utworzenia kopii przed importem.");
-                    }
-                    createdBackupKeys.push(backupKey);
-                }
-                const nextValue = [values.draft, values.plans, values.history][index];
-                if (nextValue === null) localStorage.removeItem(key);
-                else localStorage.setItem(key, nextValue);
-                if (localStorage.getItem(key) !== nextValue) {
-                    throw new Error("Nie udało się potwierdzić zapisu wszystkich danych importu.");
-                }
-            });
-        } catch (writeError) {
-            // Usuń tymczasowe kopie, aby zwolnić miejsce potrzebne do odtworzenia danych.
-            createdBackupKeys.forEach(backupKey => {
-                try { localStorage.removeItem(backupKey); }
-                catch (cleanupError) {
-                    console.error("Nie udało się usunąć tymczasowej kopii importu:", cleanupError);
-                }
-            });
-            keys.forEach(key => {
-                try {
-                    if (previous[key] === null) localStorage.removeItem(key);
-                    else localStorage.setItem(key, previous[key]);
-                    if (localStorage.getItem(key) !== previous[key]) {
-                        throw new Error(`Nie potwierdzono odtworzenia danych: ${key}`);
-                    }
-                } catch (rollbackError) {
-                    console.error("Nie udało się w pełni przywrócić danych po błędzie importu:", rollbackError);
-                }
-            });
-            throw writeError;
+        const transaction = homeFitStorage.writeValuesTransactionally({
+            storage: localStorage,
+            backupPrefix: `homefit-pre-import-${backupStamp}`,
+            entries: [
+                { key: DRAFT_KEY, value: values.draft },
+                { key: SAVED_WORKOUTS_KEY, value: values.plans },
+                { key: WORKOUT_HISTORY_KEY, value: values.history }
+            ]
+        });
+        if (!transaction.success) {
+            if (!transaction.rollbackComplete) {
+                console.error("Import nie powiódł się, a przywrócenie danych nie było pełne.", transaction.error);
+                throw new Error("Import nie powiódł się. Nie udało się w pełni przywrócić poprzednich danych — nie zamykaj aplikacji i wykonaj kopię danych.");
+            }
+            throw transaction.error;
         }
         showToast("Kopia została zaimportowana. Odśwież aplikację, aby wczytać dane.", "success");
         updateLastBackupInfo();
