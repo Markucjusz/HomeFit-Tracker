@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadCollectionSafely, loadJsonSafely, normalizeBoundedNumber, saveCollectionSafely } = require("../../js/storage.js");
+const { loadCollectionSafely, loadJsonSafely, isValidWorkoutDraft, normalizeBoundedNumber, saveCollectionSafely } = require("../../js/storage.js");
 
 function memoryStorage(initial = {}) {
     const data = new Map(Object.entries(initial));
