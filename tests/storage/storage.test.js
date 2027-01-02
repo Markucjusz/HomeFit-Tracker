@@ -231,15 +231,16 @@ test("transactional import rolls back earlier writes when a later write fails", 
 });
 
 test("transactional import reports incomplete rollback when restoration fails", () => {
-    const storage = memoryStorage({ draft: "old-draft" });
+    const storage = memoryStorage({ draft: "old-draft", plans: "old-plans" });
     const originalSet = storage.setItem.bind(storage);
     storage.setItem = (key, value) => {
+        if (key === "plans" && value === "new-plans") throw new Error("quota");
         if (key === "draft" && value === "old-draft") throw new Error("quota");
         originalSet(key, value);
     };
     const result = writeValuesTransactionally({
         storage, backupPrefix: "before-import",
-        entries: [{ key: "draft", value: "new-draft" }]
+        entries: [{ key: "draft", value: "new-draft" }, { key: "plans", value: "new-plans" }]
     });
     assert.equal(result.success, false);
     assert.equal(result.rollbackComplete, false);
