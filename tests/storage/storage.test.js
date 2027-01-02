@@ -1,12 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadCollectionSafely, loadJsonSafely, isValidWorkoutDraft, isValidWorkoutPlan, normalizeBoundedNumber, saveCollectionSafely } = require("../../js/storage.js");
+const { loadCollectionSafely, loadJsonSafely, isValidWorkoutDraft, isValidWorkoutPlan, normalizeBoundedNumber, writeValuesTransactionally, saveCollectionSafely } = require("../../js/storage.js");
 
 function memoryStorage(initial = {}) {
     const data = new Map(Object.entries(initial));
     return {
         getItem(key) { return data.has(key) ? data.get(key) : null; },
         setItem(key, value) { data.set(key, String(value)); },
+        removeItem(key) { data.delete(key); },
         data
     };
 }
@@ -187,4 +188,59 @@ test("workout plan validation rejects malformed plans before backup import", () 
     assert.equal(isValidWorkoutPlan({ ...valid, items: [{ ...valid.items[0], reps: 501 }] }), false);
     assert.equal(isValidWorkoutPlan({ ...valid, items: [{ ...valid.items[0], weight: Infinity }] }), false);
     assert.equal(isValidWorkoutPlan({ ...valid, name: " " }), false);
+});
+
+
+test("transactional import writes all values and keeps pre-import backups", () => {
+    const storage = memoryStorage({ draft: "old-draft", plans: "old-plans", history: "old-history" });
+    const result = writeValuesTransactionally({
+        storage, backupPrefix: "before-import",
+        entries: [{ key: "draft", value: "new-draft" }, { key: "plans", value: "new-plans" }, { key: "history", value: "new-history" }]
+    });
+    assert.equal(result.success, true);
+    assert.equal(storage.getItem("draft"), "new-draft");
+    assert.equal(storage.getItem("plans"), "new-plans");
+    assert.equal(storage.getItem("history"), "new-history");
+    assert.equal(storage.getItem("before-import-draft"), "old-draft");
+    assert.equal(storage.getItem("before-import-plans"), "old-plans");
+    assert.equal(storage.getItem("before-import-history"), "old-history");
+});
+
+test("transactional import rolls back earlier writes when a later write fails", () => {
+    const storage = memoryStorage({ draft: "old-draft", plans: "old-plans", history: "old-history" });
+    const originalSet = storage.setItem.bind(storage);
+    let fail = true;
+    storage.setItem = (key, value) => {
+        if (key === "history" && value === "new-history" && fail) {
+            fail = false;
+            throw new Error("quota");
+        }
+        originalSet(key, value);
+    };
+    const result = writeValuesTransactionally({
+        storage, backupPrefix: "before-import",
+        entries: [{ key: "draft", value: "new-draft" }, { key: "plans", value: "new-plans" }, { key: "history", value: "new-history" }]
+    });
+    assert.equal(result.success, false);
+    assert.equal(result.rollbackComplete, true);
+    assert.equal(storage.getItem("draft"), "old-draft");
+    assert.equal(storage.getItem("plans"), "old-plans");
+    assert.equal(storage.getItem("history"), "old-history");
+    assert.equal(storage.getItem("before-import-draft"), null);
+    assert.equal(storage.getItem("before-import-plans"), null);
+});
+
+test("transactional import reports incomplete rollback when restoration fails", () => {
+    const storage = memoryStorage({ draft: "old-draft" });
+    const originalSet = storage.setItem.bind(storage);
+    storage.setItem = (key, value) => {
+        if (key === "draft" && value === "old-draft") throw new Error("quota");
+        originalSet(key, value);
+    };
+    const result = writeValuesTransactionally({
+        storage, backupPrefix: "before-import",
+        entries: [{ key: "draft", value: "new-draft" }]
+    });
+    assert.equal(result.success, false);
+    assert.equal(result.rollbackComplete, false);
 });
