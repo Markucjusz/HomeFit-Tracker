@@ -103,6 +103,20 @@
         });
     }
 
+
+    function isValidWorkoutPlan(plan) {
+        if (!plan || typeof plan !== "object" || Array.isArray(plan) ||
+            typeof plan.name !== "string" || plan.name.trim() === "" ||
+            !Array.isArray(plan.items)) return false;
+        return plan.items.every(item => item && typeof item === "object" && !Array.isArray(item) &&
+            typeof item.name === "string" && item.name.trim() !== "" &&
+            Number.isInteger(item.sets) && item.sets >= 1 && item.sets <= 50 &&
+            Number.isInteger(item.reps) && item.reps >= 1 && item.reps <= 500 &&
+            typeof item.weight === "number" && Number.isFinite(item.weight) &&
+            item.weight >= 0 && item.weight <= 1000 &&
+            (item.id === undefined || (typeof item.id === "string" && item.id.trim() !== "")));
+    }
+
     function normalizeBoundedNumber(value, min, max, integer = true) {
         if (value === null || value === undefined || (typeof value === "string" && value.trim() === "")) return null;
         const number = Number(value);
@@ -121,7 +135,7 @@
         }
     }
 
-    const api = { backupRawStorage, loadCollectionSafely, loadJsonSafely, isValidWorkoutDraft, normalizeBoundedNumber, saveCollectionSafely };
+    const api = { backupRawStorage, loadCollectionSafely, loadJsonSafely, isValidWorkoutDraft, isValidWorkoutPlan, normalizeBoundedNumber, saveCollectionSafely };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     root.HomeFitStorage = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
