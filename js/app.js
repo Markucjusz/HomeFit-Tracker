@@ -935,11 +935,24 @@ function validateBackupPayload(payload) {
         throw new Error("Nieobsługiwany format pliku kopii.");
     }
     const data = payload.data;
+    const isValidBackupItem = item => item && typeof item === "object" &&
+        !Array.isArray(item) && typeof item.name === "string" && item.name.trim() !== "" &&
+        Number.isInteger(item.sets) && item.sets >= 1 && item.sets <= 50 &&
+        Number.isInteger(item.reps) && item.reps >= 1 && item.reps <= 500 &&
+        typeof item.weight === "number" && Number.isFinite(item.weight) &&
+        item.weight >= 0 && item.weight <= 1000 &&
+        (item.id === undefined || typeof item.id === "string");
     const parseCollection = (raw, label, normalizer) => {
         if (raw === null) return [];
         if (typeof raw !== "string") throw new Error(`Nieprawidłowe dane: ${label}.`);
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) throw new Error(`Nieprawidłowa kolekcja: ${label}.`);
+        if (label === "plany" && parsed.some(plan =>
+            !plan || typeof plan !== "object" || Array.isArray(plan) ||
+            typeof plan.name !== "string" || plan.name.trim() === "" ||
+            !Array.isArray(plan.items) || plan.items.some(item => !isValidBackupItem(item)))) {
+            throw new Error("Kopia zawiera nieprawidłowy plan lub ćwiczenie.");
+        }
         const normalized = parsed.map(normalizer);
         if (normalized.some(item => item == null)) throw new Error(`Kopia zawiera nieobsługiwane rekordy: ${label}.`);
         return normalized;
@@ -950,12 +963,10 @@ function validateBackupPayload(payload) {
     if (data.draft !== null) {
         if (typeof data.draft !== "string") throw new Error("Nieprawidłowa wersja robocza.");
         draft = JSON.parse(data.draft);
-        if (!draft || typeof draft !== "object" || !Array.isArray(draft.items)) {
-            throw new Error("Nieprawidłowa wersja robocza.");
+        if (!homeFitStorage.isValidWorkoutDraft(draft)) {
+            throw new Error("Wersja robocza zawiera nieprawidłowe dane lub ćwiczenia.");
         }
-        const items = draft.items.map(normalizeWorkoutItem);
-        if (items.some(item => item == null)) throw new Error("Wersja robocza zawiera nieobsługiwane ćwiczenia.");
-        draft = { name: asText(draft.name), items };
+        draft = { name: asText(draft.name), items: draft.items.map(normalizeWorkoutItem) };
     }
     return {
         draft: draft === null ? null : JSON.stringify(draft),
@@ -985,6 +996,9 @@ async function importHomeFitBackup(file) {
                 const nextValue = [values.draft, values.plans, values.history][index];
                 if (nextValue === null) localStorage.removeItem(key);
                 else localStorage.setItem(key, nextValue);
+                if (localStorage.getItem(key) !== nextValue) {
+                    throw new Error("Nie udało się potwierdzić zapisu wszystkich danych importu.");
+                }
             });
         } catch (writeError) {
             keys.forEach(key => {
@@ -1040,13 +1054,15 @@ function normalizeHistoryRecord(record) {
     const derivedTotal = items.reduce((sum, item) => sum + item.sets, 0);
     const derivedCompleted = items.reduce((sum, item) => sum + item.completed, 0);
     const duration = Number(record.durationSeconds);
+    const storedCompleted = boundedNumber(record.completedSets, 0, 100000);
+    const storedTotal = boundedNumber(record.totalSets, 0, 100000);
     return {
         ...record,
         id: typeof record.id === "string" && record.id ? record.id : makePlanId(),
         name: String(record.name),
         date: date.toISOString(),
-        completedSets: Math.max(0, Number.isFinite(Number(record.completedSets)) ? Number(record.completedSets) : derivedCompleted),
-        totalSets: Math.max(0, Number.isFinite(Number(record.totalSets)) ? Number(record.totalSets) : derivedTotal),
+        completedSets: storedCompleted === null ? derivedCompleted : storedCompleted,
+        totalSets: storedTotal === null ? derivedTotal : storedTotal,
         durationSeconds: Number.isFinite(duration) && duration >= 0 ? Math.floor(duration) : null,
         items
     };
