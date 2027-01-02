@@ -935,22 +935,12 @@ function validateBackupPayload(payload) {
         throw new Error("Nieobsługiwany format pliku kopii.");
     }
     const data = payload.data;
-    const isValidBackupItem = item => item && typeof item === "object" &&
-        !Array.isArray(item) && typeof item.name === "string" && item.name.trim() !== "" &&
-        Number.isInteger(item.sets) && item.sets >= 1 && item.sets <= 50 &&
-        Number.isInteger(item.reps) && item.reps >= 1 && item.reps <= 500 &&
-        typeof item.weight === "number" && Number.isFinite(item.weight) &&
-        item.weight >= 0 && item.weight <= 1000 &&
-        (item.id === undefined || typeof item.id === "string");
     const parseCollection = (raw, label, normalizer) => {
         if (raw === null) return [];
         if (typeof raw !== "string") throw new Error(`Nieprawidłowe dane: ${label}.`);
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) throw new Error(`Nieprawidłowa kolekcja: ${label}.`);
-        if (label === "plany" && parsed.some(plan =>
-            !plan || typeof plan !== "object" || Array.isArray(plan) ||
-            typeof plan.name !== "string" || plan.name.trim() === "" ||
-            !Array.isArray(plan.items) || plan.items.some(item => !isValidBackupItem(item)))) {
+        if (label === "plany" && parsed.some(plan => !homeFitStorage.isValidWorkoutPlan(plan))) {
             throw new Error("Kopia zawiera nieprawidłowy plan lub ćwiczenie.");
         }
         const normalized = parsed.map(normalizer);
