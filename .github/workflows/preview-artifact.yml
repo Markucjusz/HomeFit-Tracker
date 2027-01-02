@@ -1,0 +1,43 @@
+name: HomeFit 0.3.2 preview artifact
+
+on:
+  push:
+    branches: [fix/0.3.2-data-safety]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify required app files
+        run: |
+          test -f index.html
+          test -f manifest.json
+          test -f sw.js
+          test -f js/app.js
+          test -f js/storage.js
+          test -f js/pwa.js
+          test -f data/exercises.json
+          test -d css
+          test -d icons
+      - name: Package preview
+        run: |
+          mkdir -p preview
+          cp -R index.html manifest.json sw.js css js data icons preview/
+          cp PREVIEW-TESTS.md preview/
+          printf 'HomeFit Tracker 0.3.2 preview\nCommit: %s\n' "$GITHUB_SHA" > preview/BUILD-INFO.txt
+          cd preview
+          zip -r ../homefit-0.3.2-preview.zip .
+      - name: Upload preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: homefit-0.3.2-preview
+          path: homefit-0.3.2-preview.zip
+          if-no-files-found: error
+          retention-days: 7
