@@ -979,10 +979,18 @@ async function importHomeFitBackup(file) {
         const keys = [DRAFT_KEY, SAVED_WORKOUTS_KEY, WORKOUT_HISTORY_KEY];
         const previous = Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)]));
         const backupStamp = new Date().toISOString().replace(/[:.]/g, "-");
+        const createdBackupKeys = [];
         try {
             keys.forEach((key, index) => {
                 const oldValue = previous[key];
-                if (oldValue !== null) localStorage.setItem(`homefit-pre-import-${backupStamp}-${key}`, oldValue);
+                if (oldValue !== null) {
+                    const backupKey = `homefit-pre-import-${backupStamp}-${key}`;
+                    localStorage.setItem(backupKey, oldValue);
+                    if (localStorage.getItem(backupKey) !== oldValue) {
+                        throw new Error("Nie udało się potwierdzić utworzenia kopii przed importem.");
+                    }
+                    createdBackupKeys.push(backupKey);
+                }
                 const nextValue = [values.draft, values.plans, values.history][index];
                 if (nextValue === null) localStorage.removeItem(key);
                 else localStorage.setItem(key, nextValue);
@@ -991,12 +999,22 @@ async function importHomeFitBackup(file) {
                 }
             });
         } catch (writeError) {
+            // Usuń tymczasowe kopie, aby zwolnić miejsce potrzebne do odtworzenia danych.
+            createdBackupKeys.forEach(backupKey => {
+                try { localStorage.removeItem(backupKey); }
+                catch (cleanupError) {
+                    console.error("Nie udało się usunąć tymczasowej kopii importu:", cleanupError);
+                }
+            });
             keys.forEach(key => {
                 try {
                     if (previous[key] === null) localStorage.removeItem(key);
                     else localStorage.setItem(key, previous[key]);
+                    if (localStorage.getItem(key) !== previous[key]) {
+                        throw new Error(`Nie potwierdzono odtworzenia danych: ${key}`);
+                    }
                 } catch (rollbackError) {
-                    console.error("Nie udało się przywrócić danych po błędzie importu:", rollbackError);
+                    console.error("Nie udało się w pełni przywrócić danych po błędzie importu:", rollbackError);
                 }
             });
             throw writeError;
