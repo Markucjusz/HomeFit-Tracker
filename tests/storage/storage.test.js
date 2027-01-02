@@ -171,3 +171,10 @@ test("bounded numeric normalization clamps finite values and preserves decimal w
     assert.equal(normalizeBoundedNumber(12.75, 0, 1000, false), 12.75);
     assert.equal(normalizeBoundedNumber(3.9, 0, 50), 3);
 });
+
+
+test("bounded numeric normalization rejects missing and blank values", () => {
+    for (const value of [null, undefined, ""]) {
+        assert.equal(normalizeBoundedNumber(value, 0, 1000), null);
+    }
+});
