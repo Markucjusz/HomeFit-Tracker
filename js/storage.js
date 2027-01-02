@@ -125,6 +125,46 @@
         return integer ? Math.floor(bounded) : bounded;
     }
 
+
+    function writeValuesTransactionally({ storage, entries, backupPrefix }) {
+        const previous = Object.fromEntries(entries.map(({ key }) => [key, storage.getItem(key)]));
+        const createdBackupKeys = [];
+        try {
+            entries.forEach(({ key, value }) => {
+                const oldValue = previous[key];
+                if (oldValue !== null) {
+                    const backupKey = `${backupPrefix}-${key}`;
+                    storage.setItem(backupKey, oldValue);
+                    if (storage.getItem(backupKey) !== oldValue) {
+                        throw new Error("Nie udało się potwierdzić utworzenia kopii przed importem.");
+                    }
+                    createdBackupKeys.push(backupKey);
+                }
+                if (value === null) storage.removeItem(key);
+                else storage.setItem(key, value);
+                if (storage.getItem(key) !== value) {
+                    throw new Error("Nie udało się potwierdzić zapisu wszystkich danych importu.");
+                }
+            });
+            return { success: true, rollbackComplete: true };
+        } catch (error) {
+            createdBackupKeys.forEach(backupKey => {
+                try { storage.removeItem(backupKey); } catch (cleanupError) {}
+            });
+            let rollbackComplete = true;
+            entries.forEach(({ key }) => {
+                try {
+                    if (previous[key] === null) storage.removeItem(key);
+                    else storage.setItem(key, previous[key]);
+                    if (storage.getItem(key) !== previous[key]) rollbackComplete = false;
+                } catch (rollbackError) {
+                    rollbackComplete = false;
+                }
+            });
+            return { success: false, rollbackComplete, error };
+        }
+    }
+
     function saveCollectionSafely({ storage, key, records, writable = true }) {
         if (!writable) return false;
         try {
@@ -135,7 +175,7 @@
         }
     }
 
-    const api = { backupRawStorage, loadCollectionSafely, loadJsonSafely, isValidWorkoutDraft, isValidWorkoutPlan, normalizeBoundedNumber, saveCollectionSafely };
+    const api = { backupRawStorage, loadCollectionSafely, loadJsonSafely, isValidWorkoutDraft, isValidWorkoutPlan, normalizeBoundedNumber, writeValuesTransactionally, saveCollectionSafely };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     root.HomeFitStorage = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
