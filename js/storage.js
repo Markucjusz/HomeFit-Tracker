@@ -104,6 +104,7 @@
     }
 
     function normalizeBoundedNumber(value, min, max, integer = true) {
+        if (value === null || value === undefined || (typeof value === "string" && value.trim() === "")) return null;
         const number = Number(value);
         if (!Number.isFinite(number)) return null;
         const bounded = Math.min(max, Math.max(min, number));
