@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadCollectionSafely, loadJsonSafely, isValidWorkoutDraft, normalizeBoundedNumber, saveCollectionSafely } = require("../../js/storage.js");
+const { loadCollectionSafely, loadJsonSafely, isValidWorkoutDraft, isValidWorkoutPlan, normalizeBoundedNumber, saveCollectionSafely } = require("../../js/storage.js");
 
 function memoryStorage(initial = {}) {
     const data = new Map(Object.entries(initial));
@@ -177,4 +177,14 @@ test("bounded numeric normalization rejects missing and blank values", () => {
     for (const value of [null, undefined, ""]) {
         assert.equal(normalizeBoundedNumber(value, 0, 1000), null);
     }
+});
+
+
+test("workout plan validation rejects malformed plans before backup import", () => {
+    const valid = { name: "Trening A", items: [{ id: "push-up", name: "Pompki", sets: 3, reps: 10, weight: 0 }] };
+    assert.equal(isValidWorkoutPlan(valid), true);
+    assert.equal(isValidWorkoutPlan({ ...valid, items: [{}] }), false);
+    assert.equal(isValidWorkoutPlan({ ...valid, items: [{ ...valid.items[0], reps: 501 }] }), false);
+    assert.equal(isValidWorkoutPlan({ ...valid, items: [{ ...valid.items[0], weight: Infinity }] }), false);
+    assert.equal(isValidWorkoutPlan({ ...valid, name: " " }), false);
 });
