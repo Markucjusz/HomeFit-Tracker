@@ -137,6 +137,28 @@ test("invalid draft shape is backed up and cannot be overwritten by later writes
     assert.equal(storage.getItem("draft"), raw);
 });
 
+test("workout draft validation rejects incomplete or malformed items", () => {
+    const validDraft = {
+        name: "Trening A",
+        items: [{ id: "push-up", name: "Pompki", sets: 3, reps: 10, weight: 0 }]
+    };
+    assert.equal(isValidWorkoutDraft(validDraft), true);
+    assert.equal(isValidWorkoutDraft({ name: "Trening A", items: [{}] }), false);
+    assert.equal(isValidWorkoutDraft({ name: "Trening A", items: [{ id: "x", name: "Ćwiczenie", sets: 0, reps: 10, weight: 0 }] }), false);
+    assert.equal(isValidWorkoutDraft({ name: "Trening A", items: [{ id: "x", name: "Ćwiczenie", sets: 3, reps: 10, weight: Infinity }] }), false);
+});
+
+test("incomplete workout draft is backed up and protected from overwrite", () => {
+    const raw = JSON.stringify({ name: "Trening A", items: [{}] });
+    const storage = memoryStorage({ draft: raw });
+    const result = loadJsonSafely({ storage, key: "draft", validate: isValidWorkoutDraft });
+    assert.equal(result.error, "shape");
+    assert.equal(result.backupCreated, true);
+    assert.equal(result.writable, false);
+    assert.equal(storage.getItem("draft"), raw);
+    assert.equal(storage.getItem("draft-backup-v1"), raw);
+});
+
 test("bounded numeric normalization rejects non-finite history values", () => {
     for (const value of [Infinity, -Infinity, NaN, "Infinity", "-Infinity"]) {
         assert.equal(normalizeBoundedNumber(value, 0, 1000), null);
